@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Informe Técnico de Mantenimiento Preventivo</title>
+
+    <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <!-- PORTADA -->
+    <header class="portada">
+        <img
+            src="Infrasol_Logo.png"
+            alt="Logo INFRASOL"
+            class="logo"
+        >
+
+        <h1>
+            INFORME TÉCNICO DE MANTENIMIENTO PREVENTIVO
+            DE UPS Y TRANSFORMADORES
+        </h1>
+    </header>
+
+    <div class="linea-azul"></div>
+
+    <!-- PANEL DE CONTROL -->
+    <section class="panel-control">
+
+        <div class="campo-control">
+            <label for="uniqueId">UNIQUE ID</label>
+
+            <input
+                type="text"
+                id="uniqueId"
+                value="ITMU-0001"
+            >
+        </div>
+
+        <div class="campo-control">
+            <label for="cantidadEquipos">
+                ¿CUÁNTOS EQUIPOS DESEA REGISTRAR?
+            </label>
+
+            <select id="cantidadEquipos">
+                <option value="1">1 Equipo</option>
+                <option value="2">2 Equipos</option>
+                <option value="3">3 Equipos</option>
+                <option value="4">4 Equipos</option>
+            </select>
+        </div>
+
+        <div class="botones">
+
+            <button type="button" id="btnGenerarPDF">
+                Generar PDF
+            </button>
+
+            <button type="button" id="btnGenerarEquipos">
+                Generar Equipos
+            </button>
+
+            <button
+                type="button"
+                id="btnReiniciar"
+                class="btn-rojo"
+            >
+                Reiniciar N°
+            </button>
+
+        </div>
+
+        <p id="mensajeEquipos" class="mensaje"></p>
+
+    </section>
+
+    <!-- AQUÍ SE GENERARÁN LOS INFORMES COMPLETOS -->
+    <div id="contenedorInformes"></div>
+
+    <!-- PLANTILLA DE CADA INFORME -->
+    <template id="plantillaInforme">
+
+        <article class="informe-equipo">
+
+            <!-- IDENTIFICADOR DEL INFORME -->
+            <div class="encabezado-informe">
+                <p>
+                    UNIQUE ID:
+                    <strong class="valor-unique-id">
+                        ITMU-0001
+                    </strong>
+                </p>
+            </div>
+
+            <!-- MÓDULO I -->
+            <section class="modulo">
+
+                <h2>I. REQUERIMIENTO</h2>
+
+                <table class="tabla-datos">
+                    <tbody>
+
+                        <tr>
+                            <td>Cliente</td>
+
+                            <td>
+                                <select data-campo="cliente">
+                                    <option value="">
+                                        Seleccione un cliente
+                                    </option>
+
+                                    <option value="20608300393">
+                                        COMPAÑÍA FOOD RETAIL
+                                    </option>
+
+                                    <option value="20492092313">
+                                        MAKRO SUPERMAYORISTA
+                                    </option>
+
+                                    <option value="20607281921">
+                                        OSLO
+                                    </option>
+
+                                    <option value="20493020618">
+                                        TIENDAS PERUANAS (OECHSLE)
+                                    </option>
+                                </select>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Lugar de Ejecución</td>
+
+                            <td>
+                                <input
+                                    type="text"
+                                    data-campo="lugarEjecucion"
+                                    placeholder="Ingrese el lugar de ejecución"
+                                >
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Área</td>
+
+                            <td>
+                                <input
+                                    type="text"
+                                    data-campo="area"
+                                    placeholder="Ingrese el área"
+                                >
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Fecha</td>
+
+                            <td>
+                                <input
+                                    type="date"
+                                    data-campo="fecha"
+                                >
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+                <p class="texto-requerimiento">
+                    Brindar el servicio de mantenimiento preventivo de los
+                    equipos de UPS, baterías y transformadores.
+                </p>
+
+            </section>
+
+            <!-- MÓDULO II -->
+            <section class="modulo">
+
+                <h2>
+                    II. EPPS Y EQUIPO PARA LA EJECUCIÓN DEL SERVICIO
+                </h2>
+
+                <ul class="lista-epps">
+                    <li>Casco de seguridad</li>
+                    <li>Guantes de seguridad</li>
+                    <li>Lentes de seguridad.</li>
+                    <li>Botas de seguridad</li>
+                </ul>
+
+            </section>
+
+            <!-- MÓDULO III -->
+            <section class="modulo modulo-tecnico">
+
+                <h2>III. DATOS TÉCNICOS DEL EQUIPO</h2>
+
+                <div class="equipos-generados"></div>
+
+            </section>
+
+            <!-- MÓDULO IV -->
+            <section class="modulo">
+
+                <h2>IV. TRABAJOS REALIZADOS</h2>
+
+                <p class="texto-trabajos">
+
+                    El
+                    <span class="fecha-trabajos"></span>,
+
+                    el equipo técnico de
+                    <strong>INFRASOL</strong>,
+
+                    hizo el ingreso a las instalaciones de
+
+                    <span class="lugar-trabajos">
+                        No especificado
+                    </span>
+
+                    para realizar los trabajos de Mantenimiento
+                    Preventivo de los UPS, banco de batería y
+                    transformador.
+
+                    Quedó establecido el inicio de operaciones
+                    como estaba acordado y se ejecutaron las
+                    siguientes actividades:
+
+                    MANTENIMIENTO PREVENTIVO DE UPS Y TRANSFORMADORES.
+
+                </p>
+
+            </section>
+
+            <!-- CONTINUARÁ EN LA PARTE 2 -->
+                         <!-- ACTIVIDADES DE MANTENIMIENTO PREVENTIVO -->
+            <section class="actividades-mantenimiento">
+
+                <h3>Mantenimiento Preventivo del UPS y Banco de baterías</h3>
+
+                <div class="actividad">
+                    <p>- Inspección Visual:</p>
+                    <p>Se procedió a la revisión de los componentes físicos, conexiones y ventilación.</p>
+                </div>
+
+                <div class="actividad">
+                    <p>- Revisión de Baterías:</p>
+                    <p>Se realizó medición de voltaje y verificación del sistema de carga.</p>
+                </div>
+
+                <div class="actividad">
+                    <p>- Limpieza:</p>
+                    <p>Se eliminó el polvo interno y externo utilizando aire comprimido y paño antiestático.</p>
+                </div>
+
+                <div class="actividad">
+                    <p>- Prueba Funcional:</p>
+                    <p>Se realizó simulación de transferencia entre modos y prueba de autonomía en batería.</p>
+                </div>
+
+                <div class="actividad">
+                    <p>- Registro de Actividades:</p>
+                    <p>Se pide firma y sello en los documentos de registro.</p>
+                </div>
+
+                <h3>Mantenimiento Preventivo de Transformador</h3>
+
+                <div class="actividad">
+                    <p>- Inspección Visual:</p>
+                    <p>Revisión de aislamiento, conexiones, sobrecalentamiento y presencia de grietas o corrosión.</p>
+                </div>
+
+                <div class="actividad">
+                    <p>- Medición Eléctrica:</p>
+                    <p>Evaluación de resistencia de aislamiento, tensiones de entrada/salida y corriente en carga.</p>
+                </div>
+
+                <div class="actividad">
+                    <p>- Limpieza:</p>
+                    <p>Limpieza de carcasa, terminales y rejillas de ventilación.</p>
+                </div>
+
+                <div class="actividad">
+                    <p>- Revisión de Conexiones:</p>
+                    <p>Se ajusta los terminales y verificación de conductores.</p>
+                </div>
+
+                <div class="actividad">
+                    <p>- Prueba Funcional:</p>
+                    <p>Energización del equipo para observar ruidos anormales, vibraciones o calentamiento.</p>
+                </div>
+
+                <div class="actividad">
+                    <p>- Registro de Parámetros:</p>
+                    <p>Documentación de mediciones y observaciones.</p>
+                </div>
+
+            </section>
+
+            <!-- MÓDULO V -->
+            <section class="modulo modulo-visual">
+
+                <h2>V. REGISTRO VISUAL</h2>
+
+                <div class="grupo-fotografico">
+                    <h3>DIAGRAMA DE TABLERO</h3>
+
+                    <div class="contenedor-fotos">
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 1 - Diagrama de tablero">
+                            <span>Fotografía 1</span>
+                        </div>
+
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 2 - Diagrama de tablero">
+                            <span>Fotografía 2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grupo-fotografico">
+                    <h3>TABLERO ELÉCTRICO</h3>
+
+                    <div class="contenedor-fotos">
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 1 - Tablero eléctrico">
+                            <span>Fotografía 1</span>
+                        </div>
+
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 2 - Tablero eléctrico">
+                            <span>Fotografía 2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grupo-fotografico">
+                    <h3>SITUACIÓN INICIAL</h3>
+
+                    <div class="contenedor-fotos">
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 1 - Situación inicial">
+                            <span>Fotografía 1</span>
+                        </div>
+
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 2 - Situación inicial">
+                            <span>Fotografía 2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grupo-fotografico">
+                    <h3>MANTENIMIENTO DEL EQUIPO UPS</h3>
+
+                    <div class="contenedor-fotos">
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 1 - Mantenimiento UPS">
+                            <span>Fotografía 1</span>
+                        </div>
+
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 2 - Mantenimiento UPS">
+                            <span>Fotografía 2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grupo-fotografico">
+                    <h3>MEDICIÓN DE VOLTAJE DEL BANCO DE BATERÍAS</h3>
+
+                    <div class="contenedor-fotos">
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 1 - Medición de voltaje">
+                            <span>Fotografía 1</span>
+                        </div>
+
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 2 - Medición de voltaje">
+                            <span>Fotografía 2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grupo-fotografico">
+                    <h3>MANTENIMIENTO DE TRANSFORMADOR</h3>
+
+                    <div class="contenedor-fotos">
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 1 - Mantenimiento de transformador">
+                            <span>Fotografía 1</span>
+                        </div>
+
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 2 - Mantenimiento de transformador">
+                            <span>Fotografía 2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grupo-fotografico">
+                    <h3>SITUACIÓN FINAL</h3>
+
+                    <div class="contenedor-fotos">
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 1 - Situación final">
+                            <span>Fotografía 1</span>
+                        </div>
+
+                        <div class="espacio-foto">
+                            <input type="file" accept="image/*" class="selector-foto">
+                            <img class="vista-foto" alt="Fotografía 2 - Situación final">
+                            <span>Fotografía 2</span>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- MÓDULO VI -->
+            <section class="modulo modulo-observaciones">
+
+                <h2>VI. OBSERVACIONES</h2>
+
+                <textarea
+                    data-campo="observaciones"
+                    class="campo-observaciones"
+                    placeholder="Escriba las observaciones del servicio realizado..."
+                ></textarea>
+
+            </section>
+
+            <!-- MÓDULO VII -->
+            <section class="modulo modulo-recomendaciones">
+
+                <h2>VII. RECOMENDACIONES</h2>
+
+                <ul class="lista-recomendaciones">
+                    <li>
+                        <span class="texto-recomendacion">
+                            Continuar con un programa semestral de mantenimiento preventivo,
+                            que incluya pruebas de autonomía, medición por bloque de batería,
+                            y revisión del sistema de ventilación y carga.
+                        </span>
+
+                        <button
+                            type="button"
+                            class="btn-eliminar-recomendacion"
+                        >
+                            Eliminar
+                        </button>
+                    </li>
+                </ul>
+
+                <button
+                    type="button"
+                    class="btn-agregar-recomendacion"
+                >
+                    + Agregar recomendación
+                </button>
+
+            </section>
+
+        </article>
+
+    </template>
+    </main>
+
+<!-- LIBRERÍAS PARA GENERAR PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+
+<!-- JAVASCRIPT DEL SISTEMA -->
+<script src="funcion.js"></script>
+
+</body>
+</html>
