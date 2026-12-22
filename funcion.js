@@ -1,0 +1,1237 @@
+/* =========================================================
+   INFRASOL - INFORMES TÉCNICOS
+   PARTE 1: CONFIGURACIÓN Y GENERACIÓN DE INFORMES
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
+
+    // ==========================================
+    // ELEMENTOS PRINCIPALES
+    // ==========================================
+
+    const $ = (selector, parent = document) =>
+        parent.querySelector(selector);
+
+    const $$ = (selector, parent = document) =>
+        [...parent.querySelectorAll(selector)];
+
+    const uniqueId = $("#uniqueId");
+    const cantidadEquipos = $("#cantidadEquipos");
+
+    const contenedorInformes = $("#contenedorInformes");
+    const plantillaInforme = $("#plantillaInforme");
+
+    const btnGenerarEquipos = $("#btnGenerarEquipos");
+    const btnGenerarPDF = $("#btnGenerarPDF");
+    const btnReiniciar = $("#btnReiniciar");
+
+    const mensajeEquipos = $("#mensajeEquipos");
+
+    // ==========================================
+    // VALIDAR ELEMENTOS DEL HTML
+    // ==========================================
+
+    const obligatorios = {
+        uniqueId,
+        cantidadEquipos,
+        contenedorInformes,
+        plantillaInforme,
+        btnGenerarEquipos,
+        btnGenerarPDF,
+        btnReiniciar,
+        mensajeEquipos
+    };
+
+    const faltantes = Object.entries(obligatorios)
+        .filter(([, elemento]) => !elemento)
+        .map(([nombre]) => nombre);
+
+    if (faltantes.length > 0) {
+        console.error("Elementos faltantes:", faltantes);
+
+        alert(
+            "No se pudo iniciar INFRASOL. " +
+            "Faltan elementos en index.html: " +
+            faltantes.join(", ")
+        );
+
+        return;
+    }
+
+    // ==========================================
+    // CONFIGURACIÓN DEL UNIQUE ID
+    // ==========================================
+
+    const CLAVE_UNIQUE_ID = "infrasol_ultimo_unique_id";
+
+    function validarCodigo(codigo) {
+        return /^ITMU-\d{4,}$/.test(codigo);
+    }
+
+    function avanzarUniqueId(codigo, cantidad) {
+        const coincidencia =
+            codigo.match(/^(ITMU-)(\d+)$/);
+
+        if (!coincidencia) {
+            throw new Error("El UNIQUE ID no tiene un formato válido.");
+        }
+
+        const prefijo = coincidencia[1];
+        const numero = Number(coincidencia[2]);
+
+        return prefijo +
+            String(numero + cantidad).padStart(
+                coincidencia[2].length,
+                "0"
+            );
+    }
+
+    const codigoGuardado =
+        localStorage.getItem(CLAVE_UNIQUE_ID);
+
+    if (codigoGuardado && validarCodigo(codigoGuardado)) {
+        uniqueId.value = codigoGuardado;
+    } else {
+        uniqueId.value = "ITMU-0001";
+        localStorage.setItem(
+            CLAVE_UNIQUE_ID,
+            uniqueId.value
+        );
+    }
+
+    // ==========================================
+    // VARIABLES DEL SISTEMA
+    // ==========================================
+
+    let informesGenerados = [];
+
+    let idInformeActual = uniqueId.value.trim();
+
+    // ==========================================
+    // GENERAR TABLA DE DATOS TÉCNICOS
+    // ==========================================
+
+    function crearTablaEquipo(numero) {
+        const tabla = document.createElement("table");
+
+        tabla.className = "tabla-tecnica";
+
+        const campos = [
+            ["EQUIPO", "Equipo UPS"],
+            ["Marca", "Marca UPS"],
+            ["Modelo", "Modelo UPS"],
+            ["Serie", "Serie UPS"],
+            ["Potencia", "Potencia"],
+            ["Tipo Rack / Torre", "Tipo Rack o Torre"],
+            ["Tarjeta de red", "Tarjeta de red"],
+            ["Soporte para tipo torre", "Soporte para tipo torre"],
+            ["Caja de transferencia", "Caja de transferencia"],
+            ["EQUIPO", "Equipo de baterías"],
+            ["Marca de Batería", "Marca de batería"],
+            ["Modelo de la Batería", "Modelo de batería"],
+            ["Año de la batería", "Año de batería"],
+            ["N° de Baterías", "Número de baterías"],
+            ["Voltaje de Baterías", "Voltaje de baterías"]
+        ];
+
+        tabla.innerHTML = `
+            <thead>
+                <tr>
+                    <th colspan="2">
+                        DATOS TÉCNICOS DEL EQUIPO ${numero}
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                ${campos.map(([etiqueta, descripcion]) => `
+                    <tr>
+                        <td>${etiqueta}</td>
+                        <td>
+                            <input
+                                type="text"
+                                data-descripcion="${descripcion}"
+                                aria-label="${descripcion} ${numero}"
+                            >
+                        </td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        `;
+
+        return tabla;
+    }
+
+    // ==========================================
+    // GENERAR UN INFORME COMPLETO
+    // ==========================================
+
+    function crearInforme(numero) {
+        const copia = plantillaInforme.content.cloneNode(true);
+
+        const informe = $(".informe-equipo", copia);
+
+        informe.dataset.numeroEquipo = numero;
+
+        const codigo = avanzarUniqueId(
+            idInformeActual,
+            numero - 1
+        );
+
+        $(".valor-unique-id", informe).textContent = codigo;
+
+        // Generar tabla técnica propia
+        const contenedorTecnico =
+            $(".equipos-generados", informe);
+
+        contenedorTecnico.innerHTML = "";
+
+        contenedorTecnico.appendChild(
+            crearTablaEquipo(numero)
+        );
+
+        // Guardar referencia del informe
+        informesGenerados.push(informe);
+
+        return copia;
+    }
+
+    // ==========================================
+    // GENERAR TODOS LOS INFORMES
+    // ==========================================
+
+    function generarInformes() {
+        const cantidad = Math.min(
+            4,
+            Math.max(
+                1,
+                Number(cantidadEquipos.value) || 1
+            )
+        );
+
+        const codigoInicial = uniqueId.value.trim();
+
+        if (!validarCodigo(codigoInicial)) {
+            alert(
+                "El UNIQUE ID debe tener el formato ITMU-0001."
+            );
+            uniqueId.focus();
+            return;
+        }
+
+        idInformeActual = codigoInicial;
+
+        // Evitar duplicar informes anteriores
+        contenedorInformes.innerHTML = "";
+
+        informesGenerados = [];
+
+        // Crear los informes independientes
+        for (let i = 1; i <= cantidad; i++) {
+            contenedorInformes.appendChild(
+                crearInforme(i)
+            );
+        }
+
+        mensajeEquipos.textContent =
+            `Se generaron ${cantidad} informe(s) independiente(s).`;
+
+        console.log(
+            `Informes generados: ${cantidad}`,
+            informesGenerados
+        );
+    }
+
+    // ==========================================
+    // BOTÓN GENERAR EQUIPOS
+    // ==========================================
+
+    btnGenerarEquipos.addEventListener(
+        "click",
+        generarInformes
+    );
+
+    // ==========================================
+    // GENERACIÓN INICIAL
+    // ==========================================
+
+    generarInformes();
+
+    // ==========================================
+    // CONTINUARÁ EN LA PARTE 2
+    // ==========================================
+        // ==========================================
+    // UTILIDADES PARA CADA INFORME
+    // ==========================================
+
+    function obtenerCampo(informe, nombre) {
+        return informe.querySelector(`[data-campo="${nombre}"]`);
+    }
+
+    function obtenerValor(informe, nombre) {
+        const campo = obtenerCampo(informe, nombre);
+        return campo ? String(campo.value || "").trim() : "";
+    }
+
+    function fechaLegible(valorFecha) {
+        if (!valorFecha) return "No especificada";
+
+        const [anio, mes, dia] = valorFecha.split("-").map(Number);
+
+        if (!anio || !mes || !dia) return valorFecha;
+
+        return new Date(anio, mes - 1, dia).toLocaleDateString("es-PE", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+function actualizarDatosInforme(informe) {
+    const campoFecha = obtenerCampo(informe, "fecha");
+    const campoLugar = obtenerCampo(informe, "lugarEjecucion");
+
+    const fechaTexto = informe.querySelector(".fecha-trabajos");
+    const lugarTexto = informe.querySelector(".lugar-trabajos");
+
+    // Actualizar la fecha del módulo IV
+    if (fechaTexto && campoFecha && campoFecha.value) {
+        fechaTexto.textContent = fechaLegible(campoFecha.value);
+    }
+
+    // Actualizar el lugar de ejecución
+    if (lugarTexto && campoLugar) {
+        lugarTexto.textContent =
+            campoLugar.value.trim() || "No especificado";
+    }
+}
+
+    // ==========================================
+    // FECHA INICIAL EN CADA INFORME
+    // ==========================================
+
+    function establecerFechaInicial(informe) {
+        const campoFecha = obtenerCampo(informe, "fecha");
+
+        if (campoFecha && !campoFecha.value) {
+            const hoy = new Date();
+
+            campoFecha.value =
+                `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+        }
+
+        actualizarDatosInforme(informe);
+    }
+
+    // ==========================================
+    // RUC DEL CLIENTE
+    // ==========================================
+
+    const RUC_CLIENTES = {
+        "20608300393": "20608300393",
+        "20492092313": "20492092313",
+        "20607281921": "20607281921",
+        "20493020618": "20493020618"
+    };
+
+    function actualizarRuc(informe) {
+        const cliente = obtenerCampo(informe, "cliente");
+        if (!cliente) return;
+
+        let fila = informe.querySelector(".fila-ruc");
+
+        if (!fila) {
+            fila = document.createElement("div");
+            fila.className = "fila-ruc";
+            fila.innerHTML = `
+                <strong>RUC:</strong>
+                <span class="valor-ruc"></span>
+            `;
+
+            cliente.closest("tr")?.after(fila);
+        }
+
+        const valor = fila.querySelector(".valor-ruc");
+
+        if (valor) {
+            valor.textContent =
+                RUC_CLIENTES[cliente.value] || "No especificado";
+        }
+    }
+
+    // ==========================================
+    // INICIALIZAR CADA INFORME
+    // ==========================================
+
+function inicializarInforme(informe) {
+
+    establecerFechaInicial(informe);
+
+    actualizarDatosInforme(informe);
+
+    const campoFecha = obtenerCampo(informe, "fecha");
+    const campoLugar = obtenerCampo(informe, "lugarEjecucion");
+
+    if (campoFecha) {
+        campoFecha.addEventListener("change", () => {
+            actualizarDatosInforme(informe);
+        });
+
+        campoFecha.addEventListener("input", () => {
+            actualizarDatosInforme(informe);
+        });
+    }
+
+    if (campoLugar) {
+        campoLugar.addEventListener("input", () => {
+            actualizarDatosInforme(informe);
+        });
+    }
+
+    actualizarRuc(informe);
+}
+
+    // ==========================================
+    // RECOMENDACIONES INDEPENDIENTES
+    // ==========================================
+
+    function agregarRecomendacion(informe) {
+        const lista = informe.querySelector(".lista-recomendaciones");
+        if (!lista) return;
+
+        const li = document.createElement("li");
+        li.className = "nueva-recomendacion";
+
+        const textarea = document.createElement("textarea");
+        textarea.placeholder = "Escriba una nueva recomendación...";
+        textarea.className = "campo-recomendacion";
+
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "btn-eliminar-recomendacion";
+        eliminar.textContent = "Eliminar";
+
+        eliminar.addEventListener("click", () => li.remove());
+
+        li.append(textarea, eliminar);
+        lista.appendChild(li);
+        textarea.focus();
+    }
+
+    contenedorInformes.addEventListener("click", evento => {
+        const botonAgregar = evento.target.closest(
+            ".btn-agregar-recomendacion"
+        );
+
+        if (botonAgregar) {
+            const informe = botonAgregar.closest(".informe-equipo");
+            if (informe) agregarRecomendacion(informe);
+        }
+
+        const botonEliminar = evento.target.closest(
+            ".btn-eliminar-recomendacion"
+        );
+
+        if (botonEliminar) {
+            botonEliminar.closest("li")?.remove();
+        }
+    });
+
+    // ==========================================
+    // FOTOGRAFÍAS INDEPENDIENTES
+    // ==========================================
+
+    contenedorInformes.addEventListener("change", evento => {
+        const selector = evento.target.closest(".selector-foto");
+        if (!selector) return;
+
+        const archivo = selector.files?.[0];
+        if (!archivo) return;
+
+        if (!archivo.type.startsWith("image/")) {
+            alert("Seleccione un archivo de imagen válido.");
+            selector.value = "";
+            return;
+        }
+
+        const espacio = selector.closest(".espacio-foto");
+        const imagen = espacio?.querySelector(".vista-foto");
+
+        if (!espacio || !imagen) return;
+
+        const lector = new FileReader();
+
+        lector.onload = resultado => {
+            imagen.src = resultado.target.result;
+            espacio.classList.add("tiene-foto");
+        };
+
+        lector.onerror = () => {
+            alert("No se pudo leer la fotografía.");
+        };
+
+        lector.readAsDataURL(archivo);
+    });
+
+    // ==========================================
+    // INICIALIZAR LOS INFORMES GENERADOS
+    // ==========================================
+
+    const generarInformesOriginal = generarInformes;
+
+    generarInformes = function () {
+        generarInformesOriginal();
+
+        $$(".informe-equipo", contenedorInformes).forEach(informe => {
+            inicializarInforme(informe);
+        });
+    };
+
+    // ==========================================
+    // REINICIAR NUMERACIÓN
+    // ==========================================
+
+    btnReiniciar.addEventListener("click", () => {
+        const confirmar = confirm(
+            "¿Desea reiniciar la numeración a ITMU-0001?"
+        );
+
+        if (!confirmar) return;
+
+        uniqueId.value = "ITMU-0001";
+        idInformeActual = "ITMU-0001";
+
+        localStorage.setItem(
+            CLAVE_UNIQUE_ID,
+            "ITMU-0001"
+        );
+
+        generarInformes();
+
+        mensajeEquipos.textContent =
+            "La numeración se reinició correctamente.";
+    });
+        // ==========================================
+    // OBTENER INFORMACIÓN DE UN INFORME
+    // ==========================================
+
+    function obtenerDatosInforme(informe) {
+        const tabla = informe.querySelector(".tabla-tecnica");
+
+        const equipos = tabla
+            ? [...tabla.querySelectorAll("tbody tr")].map(fila => ({
+                etiqueta: fila.querySelector("td:first-child")
+                    ?.textContent.trim() || "",
+                dato: fila.querySelector("input")
+                    ?.value.trim() || ""
+            }))
+            : [];
+
+        const recomendaciones = [
+            ...informe.querySelectorAll(".lista-recomendaciones li")
+        ].map(li => {
+            const textarea = li.querySelector("textarea");
+            const texto = li.querySelector(".texto-recomendacion");
+
+            return (
+                textarea?.value ||
+                texto?.textContent ||
+                li.textContent
+            ).trim();
+        }).filter(Boolean);
+
+const fotografias = [
+    ...informe.querySelectorAll(".grupo-fotografico")
+].map(grupo => ({
+    titulo: grupo.querySelector("h3")?.textContent.trim() ||
+        "REGISTRO FOTOGRÁFICO",
+
+    fotos: [
+        ...grupo.querySelectorAll(".espacio-foto")
+    ].map(espacio => {
+        const imagen = espacio.querySelector(".vista-foto");
+
+        return {
+            elemento: imagen,
+            cargada:
+                espacio.classList.contains("tiene-foto") &&
+                Boolean(imagen?.src)
+        };
+    })
+}));
+
+        return {
+            codigo: informe.querySelector(".valor-unique-id")?.textContent.trim(),
+            cliente: obtenerValor(informe, "cliente"),
+            lugar: obtenerValor(informe, "lugarEjecucion"),
+            area: obtenerValor(informe, "area"),
+            fecha: (
+    obtenerValor(informe, "fecha") ||
+    informe.querySelector('input[type="date"]')?.value ||
+    ""
+).trim(),
+            observaciones: obtenerValor(informe, "observaciones"),
+            equipos,
+            recomendaciones,
+            fotografias
+        };
+    }
+
+    // ==========================================
+    // CONVERTIR IMAGEN A FORMATO COMPATIBLE CON PDF
+    // ==========================================
+
+    function imagenADataURL(imagen) {
+        return new Promise(resolve => {
+            if (!imagen) {
+                resolve(null);
+                return;
+            }
+
+            if (imagen.complete && imagen.naturalWidth > 0) {
+                try {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = imagen.naturalWidth;
+                    canvas.height = imagen.naturalHeight;
+
+                    const contexto = canvas.getContext("2d");
+                    contexto.drawImage(imagen, 0, 0);
+
+                    resolve(canvas.toDataURL("image/jpeg", 0.88));
+                } catch (error) {
+                    console.warn("No se pudo convertir la imagen:", error);
+                    resolve(imagen.src.startsWith("data:") ? imagen.src : null);
+                }
+
+                return;
+            }
+
+            imagen.addEventListener("load", async () => {
+                resolve(await imagenADataURL(imagen));
+            }, { once: true });
+
+            imagen.addEventListener("error", () => resolve(null), {
+                once: true
+            });
+        });
+    }
+
+    // ==========================================
+    // PREPARAR LOGOTIPO
+    // ==========================================
+
+    async function prepararLogo() {
+        const logo = document.querySelector(".logo");
+        if (!logo) return null;
+
+        if (!logo.complete || !logo.naturalWidth) {
+            await new Promise(resolve => {
+                logo.onload = resolve;
+                logo.onerror = resolve;
+            });
+        }
+
+        if (!logo.naturalWidth) return null;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = logo.naturalWidth;
+        canvas.height = logo.naturalHeight;
+
+        const contexto = canvas.getContext("2d");
+        contexto.drawImage(logo, 0, 0);
+
+        const imagen = contexto.getImageData(
+            0, 0, canvas.width, canvas.height
+        );
+
+        const pixeles = imagen.data;
+
+        for (let i = 0; i < pixeles.length; i += 4) {
+            const r = pixeles[i];
+            const g = pixeles[i + 1];
+            const b = pixeles[i + 2];
+
+            // Hacer transparente el fondo negro
+            if (r < 45 && g < 45 && b < 45) {
+                pixeles[i + 3] = 0;
+            }
+        }
+
+        contexto.putImageData(imagen, 0, 0);
+
+        return canvas.toDataURL("image/png");
+    }
+        // ==========================================
+    // CONFIGURACIÓN DEL PDF
+    // ==========================================
+
+    async function descargarPDF() {
+        const boton = btnGenerarPDF;
+        const textoOriginal = boton.textContent;
+
+        try {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                throw new Error("No se cargó la librería jsPDF.");
+            }
+
+            const informes = $$(".informe-equipo", contenedorInformes);
+
+            if (!informes.length) {
+                alert("Primero debe generar los equipos.");
+                return;
+            }
+
+            const codigoInicial = uniqueId.value.trim();
+
+            if (!validarCodigo(codigoInicial)) {
+                alert("El UNIQUE ID debe tener el formato ITMU-0001.");
+                uniqueId.focus();
+                return;
+            }
+
+            boton.disabled = true;
+            boton.textContent = "Generando PDF...";
+
+            const { jsPDF } = window.jspdf;
+
+          let doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4"
+});
+
+            if (typeof doc.autoTable !== "function") {
+                throw new Error("No se cargó la librería AutoTable.");
+            }
+
+            const AZUL = [2, 68, 119];
+            const AZUL_OSCURO = [0, 48, 83];
+            const CELESTE = [204, 219, 239];
+            const GRIS = [75, 85, 99];
+
+            const margenIzq = 15;
+            const margenDer = 15;
+            const anchoUtil = 180;
+            const altoPagina = 297;
+            const margenInferior = 18;
+
+            let y = 25;
+
+            const logoData = await prepararLogo();
+
+            // ======================================
+            // ENCABEZADO Y PIE DE PÁGINA
+            // ======================================
+
+            function encabezadoPie() {
+                const total = doc.internal.getNumberOfPages();
+
+                for (let pagina = 1; pagina <= total; pagina++) {
+                    doc.setPage(pagina);
+
+                    doc.setFillColor(245, 245, 245);
+                    doc.rect(0, 0, 210, 14, "F");
+
+                    doc.setFillColor(64, 83, 110);
+                    doc.rect(184, 0, 8, 14, "F");
+
+                    doc.setFillColor(255, 196, 0);
+                    doc.rect(192, 0, 8, 14, "F");
+
+                    doc.setFillColor(181, 181, 181);
+                    doc.rect(200, 0, 10, 14, "F");
+
+                    if (logoData) {
+                        doc.addImage(
+                            logoData,
+                            "PNG",
+                            12,
+                            1.5,
+                            11,
+                            11
+                        );
+                    }
+
+                    doc.setDrawColor(40, 40, 40);
+                    doc.setLineWidth(0.25);
+                    doc.line(15, 279, 195, 279);
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(7.5);
+                    doc.setTextColor(110, 115, 120);
+
+                    doc.text(
+                        "INFRASOL | INFORME TÉCNICO",
+                        15,
+                        285
+                    );
+
+                    doc.text(
+                        `Página ${pagina} de ${total}`,
+                        195,
+                        285,
+                        { align: "right" }
+                    );
+                }
+            }
+
+            // ======================================
+            // TEXTO CON CONTROL DE SALTO DE PÁGINA
+            // ======================================
+
+            function escribirTexto(contenido, opciones = {}) {
+                const tam = opciones.tam || 9;
+                const x = opciones.x ?? margenIzq;
+                const ancho = opciones.ancho || anchoUtil;
+                const estilo = opciones.estilo || "normal";
+                const color = opciones.color || GRIS;
+
+                doc.setFont("helvetica", estilo);
+                doc.setFontSize(tam);
+                doc.setTextColor(...color);
+
+                const lineas = doc.splitTextToSize(
+                    String(contenido || "—"),
+                    ancho
+                );
+
+                const alto = lineas.length * tam * 0.43 + 2;
+
+                if (y + alto > altoPagina - margenInferior) {
+                    doc.addPage();
+                    y = 25;
+                }
+
+                doc.text(lineas, x, y);
+                y += alto + (opciones.espacio ?? 2);
+            }
+
+            // ======================================
+            // TÍTULO DE SECCIÓN
+            // ======================================
+
+            function tituloSeccion(titulo) {
+                if (y > altoPagina - 35) {
+                    doc.addPage();
+                    y = 25;
+                }
+
+                y += 3;
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.setTextColor(...AZUL_OSCURO);
+
+                const lineas = doc.splitTextToSize(titulo, anchoUtil);
+                doc.text(lineas, margenIzq, y);
+
+                y += lineas.length * 5 + 3;
+            }
+
+            // ======================================
+            // TABLA PDF
+            // ======================================
+
+            function crearTablaPDF(cabecera, cuerpo, opciones = {}) {
+                doc.autoTable({
+                    startY: y,
+                    head: cabecera ? [cabecera] : undefined,
+                    body: cuerpo,
+                    theme: "grid",
+
+                    margin: {
+                        left: margenIzq,
+                        right: margenDer,
+                        top: 25,
+                        bottom: margenInferior
+                    },
+
+                    styles: {
+                        font: "helvetica",
+                        fontSize: opciones.fontSize || 8.5,
+                        cellPadding: 2.2,
+                        textColor: [55, 65, 75],
+                        lineColor: [40, 40, 40],
+                        lineWidth: 0.2,
+                        overflow: "linebreak",
+                        valign: "middle"
+                    },
+
+                    headStyles: {
+                        fillColor: CELESTE,
+                        textColor: AZUL_OSCURO,
+                        fontStyle: "bold",
+                        halign: "center"
+                    },
+
+                    alternateRowStyles: {
+                        fillColor: [248, 251, 253]
+                    },
+
+                    rowPageBreak: "avoid"
+                });
+
+                y = doc.lastAutoTable.finalY + 5;
+            }
+
+            // ======================================
+            // GENERAR CADA INFORME
+            // ======================================
+
+           for (let indice = 0; indice < informes.length; indice++) {
+    const informe = informes[indice];
+
+    // Crear un PDF independiente para cada equipo
+    doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4"
+    });
+
+    y = 25;
+
+    const datos = obtenerDatosInforme(informe);
+
+                // I. PORTADA Y NÚMERO
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(13);
+                doc.setTextColor(...AZUL_OSCURO);
+
+                const titulo =
+                    `INFORME TÉCNICO DE MANTENIMIENTO PREVENTIVO DE UPS Y TRANSFORMADORES N° ${datos.codigo}`;
+
+                const lineasTitulo = doc.splitTextToSize(titulo, 175);
+
+                doc.text(lineasTitulo, 105, y, { align: "center" });
+
+                y += lineasTitulo.length * 6 + 5;
+
+                doc.setDrawColor(...AZUL);
+                doc.setLineWidth(0.6);
+                doc.line(margenIzq, y, 195, y);
+                y += 8;
+
+                // I. REQUERIMIENTO
+                tituloSeccion("I. REQUERIMIENTO");
+
+                crearTablaPDF(null, [
+                    ["Cliente", datos.cliente || "No especificado"],
+                    ["Lugar de ejecución", datos.lugar || "No especificado"],
+                    ["Área", datos.area || "No especificada"],
+                    ["Fecha", fechaLegible(datos.fecha)]
+                ]);
+
+                escribirTexto(
+                    "Brindar el servicio de mantenimiento preventivo de los equipos de UPS, baterías y transformadores."
+                );
+
+                // II. EPPS
+                tituloSeccion(
+                    "II. EPPS Y EQUIPO PARA LA EJECUCIÓN DEL SERVICIO"
+                );
+
+                const epps = [
+                    ...informe.querySelectorAll(".lista-epps li")
+                ].map(item => [item.textContent.trim()]);
+
+                crearTablaPDF(null, epps.length ? epps : [
+                    ["No se registraron equipos de protección."]
+                ]);
+
+                // III. DATOS TÉCNICOS
+                tituloSeccion("III. DATOS TÉCNICOS DEL EQUIPO");
+
+                crearTablaPDF(
+                    ["Descripción", "Dato registrado"],
+                    datos.equipos.map(item => [
+                        item.etiqueta,
+                        item.dato || "No especificado"
+                    ])
+                );
+
+                // IV. TRABAJOS REALIZADOS
+                tituloSeccion("IV. TRABAJOS REALIZADOS");
+
+                escribirTexto(
+                    `El ${fechaLegible(datos.fecha)}, el equipo técnico de INFRASOL hizo el ingreso a las instalaciones de ${datos.lugar || "No especificado"} para realizar los trabajos de mantenimiento preventivo de los UPS, banco de baterías y transformador.`
+                );
+
+                const actividades = [
+                    ...informe.querySelectorAll(".actividades-mantenimiento .actividad")
+                ];
+
+                actividades.forEach(actividad => {
+                    const parrafos = [...actividad.querySelectorAll("p")];
+
+                    parrafos.forEach(parrafo => {
+                        escribirTexto(parrafo.textContent.trim(), {
+                            tam: 8.5,
+                            espacio: 1
+                        });
+                    });
+
+                    y += 1;
+                });
+
+// ======================================
+// V. REGISTRO VISUAL
+// CADA SUBPUNTO EN UNA PÁGINA INDEPENDIENTE
+// ======================================
+
+// Empezar el registro visual en una página nueva
+doc.addPage();
+y = 25;
+
+// TÍTULO GENERAL
+doc.setFont("helvetica", "bold");
+doc.setFontSize(11);
+doc.setTextColor(...AZUL_OSCURO);
+
+doc.text("V. REGISTRO VISUAL", margenIzq, y);
+
+y += 12;
+
+// RECORRER LOS 7 SUBPUNTOS
+for (let indiceGrupo = 0;
+     indiceGrupo < datos.fotografias.length;
+     indiceGrupo++) {
+
+    const grupo = datos.fotografias[indiceGrupo];
+
+    // Cada subpunto, excepto el primero,
+    // comienza obligatoriamente en una página nueva.
+    if (indiceGrupo > 0) {
+        doc.addPage();
+        y = 25;
+    }
+
+    // ======================================
+    // RECUADRO GRIS DEL SUBPUNTO
+    // ======================================
+
+    const anchoTitulo = 110;
+    const altoTitulo = 11;
+    const xTitulo = (210 - anchoTitulo) / 2;
+
+    doc.setFillColor(190, 190, 190);
+    doc.setDrawColor(50, 50, 50);
+    doc.setLineWidth(0.35);
+
+    doc.rect(
+        xTitulo,
+        y,
+        anchoTitulo,
+        altoTitulo,
+        "FD"
+    );
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(255, 255, 255);
+
+    doc.text(
+        grupo.titulo.toUpperCase(),
+        105,
+        y + 7,
+        { align: "center" }
+    );
+
+    y += 22;
+
+    // ======================================
+    // FOTOGRAFÍAS DEL SUBPUNTO
+    // ======================================
+
+    const fotosCargadas = grupo.fotos.filter(
+        foto => foto.cargada && foto.elemento
+    );
+
+    // Si no hay fotografías, conservar la página
+    // y mostrar únicamente el recuadro.
+    if (fotosCargadas.length === 0) {
+        continue;
+    }
+
+    for (const foto of fotosCargadas) {
+
+        const imagen = foto.elemento;
+
+        const imagenData = await imagenADataURL(imagen);
+
+        if (!imagenData) {
+            continue;
+        }
+
+
+// Dimensiones máximas de cada fotografía
+// Reducidas para permitir colocar las dos imágenes
+const anchoMaximo = 110;
+const altoMaximo = 78;
+
+const proporcion =
+    imagen.naturalHeight / imagen.naturalWidth;
+
+let anchoFoto = anchoMaximo;
+let altoFoto = anchoFoto * proporcion;
+
+// Ajustar imágenes verticales
+if (altoFoto > altoMaximo) {
+    altoFoto = altoMaximo;
+    anchoFoto = altoFoto / proporcion;
+}
+
+// Centrar horizontalmente
+const xFoto = (210 - anchoFoto) / 2;
+
+// Verificar espacio disponible
+if (y + altoFoto > 265) {
+    console.warn(
+        "No hay espacio suficiente para la fotografía:",
+        grupo.titulo
+    );
+    continue;
+}
+
+        // Insertar fotografía
+        try {
+            const formato = imagenData.startsWith("data:image/png")
+                ? "PNG"
+                : "JPEG";
+
+            doc.addImage(
+                imagenData,
+                formato,
+                xFoto,
+                y,
+                anchoFoto,
+                altoFoto,
+                undefined,
+                "FAST"
+            );
+
+            // Espacio antes de la siguiente fotografía
+            y += altoFoto + 10;
+
+        } catch (error) {
+            console.error(
+                "Error al insertar fotografía:",
+                grupo.titulo,
+                error
+            );
+        }
+    }
+}
+                // ======================================
+                // VI. OBSERVACIONES
+                // COMENZAR EN UNA PÁGINA NUEVA
+                // ======================================
+
+                doc.addPage();
+                y = 25;
+
+                tituloSeccion("VI. OBSERVACIONES");
+
+                escribirTexto(
+                    datos.observaciones || "No se registraron observaciones."
+                );
+
+                // ======================================
+                // VII. RECOMENDACIONES
+                // ======================================
+
+                tituloSeccion("VII. RECOMENDACIONES");
+
+                if (datos.recomendaciones.length) {
+datos.recomendaciones.forEach((recomendacion) => {
+
+    // Convertir todo el contenido en un solo párrafo
+    const textoContinuo = recomendacion
+        .replace(/\s+/g, " ")
+        .trim();
+
+    escribirTexto(textoContinuo, {
+        x: margenIzq,
+        ancho: anchoUtil,
+        tam: 9,
+        espacio: 4
+    });
+
+});
+                } else {
+                    escribirTexto("No se registraron recomendaciones.");
+                }
+
+                // ENCABEZADO Y PIE DEL PDF ACTUAL
+                encabezadoPie();
+
+                // DESCARGAR PDF INDEPENDIENTE
+                const nombreArchivo =
+                    `${datos.codigo}_Informe_Mantenimiento_INFRASOL.pdf`;
+
+                doc.save(nombreArchivo);
+            }
+
+            // ACTUALIZAR UNIQUE ID DESPUÉS DE GENERAR TODOS LOS PDF
+            const siguienteCodigo = avanzarUniqueId(
+                codigoInicial,
+                informes.length
+            );
+
+            uniqueId.value = siguienteCodigo;
+            idInformeActual = siguienteCodigo;
+
+            localStorage.setItem(
+                CLAVE_UNIQUE_ID,
+                siguienteCodigo
+            );
+
+            mensajeEquipos.textContent =
+                `Se generaron ${informes.length} PDF independientes. Próximo UNIQUE ID: ${siguienteCodigo}`;
+
+            // ======================================
+            // ACTUALIZAR UNIQUE ID
+            // SOLO DESPUÉS DE GENERAR EL PDF
+            // ======================================
+
+
+            uniqueId.value = siguienteCodigo;
+
+            idInformeActual = siguienteCodigo;
+
+            localStorage.setItem(
+                CLAVE_UNIQUE_ID,
+                siguienteCodigo
+            );
+
+            mensajeEquipos.textContent =
+                `PDF generado correctamente. Próximo UNIQUE ID: ${siguienteCodigo}`;
+
+        } catch (error) {
+            console.error("Error al generar el PDF:", error);
+
+            alert(
+                "Ocurrió un error al generar el PDF. Revise la consola del navegador (F12)."
+            );
+
+        } finally {
+            boton.disabled = false;
+            boton.textContent = textoOriginal;
+        }
+    }
+
+    // ==========================================
+    // CONECTAR BOTÓN GENERAR PDF
+    // ==========================================
+
+    btnGenerarPDF.addEventListener("click", descargarPDF);
+
+    // ==========================================
+    // GENERACIÓN INICIAL DE INFORMES
+    // ==========================================
+
+    generarInformes();
+
+    console.log("INFRASOL iniciado correctamente.");
+
+});
