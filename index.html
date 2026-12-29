@@ -102,74 +102,80 @@
 
                 <h2>I. REQUERIMIENTO</h2>
 
-                <table class="tabla-datos">
-                    <tbody>
 
-                        <tr>
-                            <td>Cliente</td>
 
-                            <td>
-                                <select data-campo="cliente">
-                                    <option value="">
-                                        Seleccione un cliente
-                                    </option>
+<table class="tabla-datos">
+    <thead>
+        <tr>
+            <th>CONCEPTO</th>
+            <th>DETALLE</th>
+        </tr>
+    </thead>
 
-                                    <option value="20608300393">
-                                        COMPAÑÍA FOOD RETAIL
-                                    </option>
+    <tbody>
+        <tr>
+            <td>Cliente</td>
+            <td>
+                <select data-campo="cliente">
+                    <option value="">Seleccione un cliente</option>
+                    <option value="20608300393">COMPAÑÍA FOOD RETAIL</option>
+                    <option value="20492092313">MAKRO SUPERMAYORISTA</option>
+                    <option value="20607281921">OSLO</option>
+                    <option value="20493020618">TIENDAS PERUANAS (OECHSLE)</option>
+                </select>
 
-                                    <option value="20492092313">
-                                        MAKRO SUPERMAYORISTA
-                                    </option>
+                <small class="ruc-cliente">
+                    RUC: <span class="valor-ruc">Seleccione un cliente</span>
+                </small>
+            </td>
+        </tr>
 
-                                    <option value="20607281921">
-                                        OSLO
-                                    </option>
+        <tr>
+            <td>Local</td>
+            <td>
+                <input
+                    type="text"
+                    data-campo="lugarEjecucion"
+                    placeholder="Ingrese el local"
+                >
+            </td>
+        </tr>
 
-                                    <option value="20493020618">
-                                        TIENDAS PERUANAS (OECHSLE)
-                                    </option>
-                                </select>
-                            </td>
-                        </tr>
+        <tr>
+            <td>Área</td>
+            <td>
+                <input
+                    type="text"
+                    data-campo="area"
+                    placeholder="Ingrese el área"
+                >
+            </td>
+        </tr>
 
-                        <tr>
-                            <td>Lugar de Ejecución</td>
+        <tr>
+            <td>Fecha de Intervención</td>
+            <td>
+                <input
+                    type="date"
+                    data-campo="fecha"
+                >
+            </td>
+        </tr>
 
-                            <td>
-                                <input
-                                    type="text"
-                                    data-campo="lugarEjecucion"
-                                    placeholder="Ingrese el lugar de ejecución"
-                                >
-                            </td>
-                        </tr>
+        <tr>
+            <td>Técnico Responsable</td>
+            <td>
+                <input
+                    type="text"
+                    data-campo="tecnicoResponsable"
+                    placeholder="Ingrese el técnico responsable"
+                >
+            </td>
+        </tr>
+    </tbody>
+</table>
 
-                        <tr>
-                            <td>Área</td>
 
-                            <td>
-                                <input
-                                    type="text"
-                                    data-campo="area"
-                                    placeholder="Ingrese el área"
-                                >
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>Fecha</td>
-
-                            <td>
-                                <input
-                                    type="date"
-                                    data-campo="fecha"
-                                >
-                            </td>
-                        </tr>
-
-                    </tbody>
-                </table>
 
                 <p class="texto-requerimiento">
                     Brindar el servicio de mantenimiento preventivo de los
