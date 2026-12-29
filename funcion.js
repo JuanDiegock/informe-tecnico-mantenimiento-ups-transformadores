@@ -259,9 +259,6 @@ document.addEventListener("DOMContentLoaded", () => {
     generarInformes();
 
     // ==========================================
-    // CONTINUARÁ EN LA PARTE 2
-    // ==========================================
-        // ==========================================
     // UTILIDADES PARA CADA INFORME
     // ==========================================
 
@@ -288,24 +285,26 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-function actualizarDatosInforme(informe) {
-    const campoFecha = obtenerCampo(informe, "fecha");
-    const campoLugar = obtenerCampo(informe, "lugarEjecucion");
+    function actualizarDatosInforme(informe) {
+        const campoFecha = obtenerCampo(informe, "fecha");
+        const campoLugar = obtenerCampo(informe, "lugarEjecucion");
 
-    const fechaTexto = informe.querySelector(".fecha-trabajos");
-    const lugarTexto = informe.querySelector(".lugar-trabajos");
+        const fechaTexto = informe.querySelector(".fecha-trabajos");
+        const lugarTexto = informe.querySelector(".lugar-trabajos");
 
-    // Actualizar la fecha del módulo IV
-    if (fechaTexto && campoFecha && campoFecha.value) {
-        fechaTexto.textContent = fechaLegible(campoFecha.value);
-    }
-
-    // Actualizar el lugar de ejecución
-    if (lugarTexto && campoLugar) {
-        lugarTexto.textContent =
-            campoLugar.value.trim() || "No especificado";
-    }
+        // Actualizar la fecha del módulo IV
+        if (fechaTexto && campoFecha) {
+        fechaTexto.textContent = campoFecha.value
+        ? fechaLegible(campoFecha.value)
+        : "No especificada";
 }
+
+        // Actualizar el lugar de ejecución
+        if (lugarTexto && campoLugar) {
+            lugarTexto.textContent =
+                campoLugar.value.trim() || "No especificado";
+        }
+    }
 
     // ==========================================
     // FECHA INICIAL EN CADA INFORME
@@ -337,60 +336,49 @@ function actualizarDatosInforme(informe) {
 
     function actualizarRuc(informe) {
         const cliente = obtenerCampo(informe, "cliente");
-        if (!cliente) return;
+        const valor = informe.querySelector(".valor-ruc");
 
-        let fila = informe.querySelector(".fila-ruc");
+        if (!cliente || !valor) return;
 
-        if (!fila) {
-            fila = document.createElement("div");
-            fila.className = "fila-ruc";
-            fila.innerHTML = `
-                <strong>RUC:</strong>
-                <span class="valor-ruc"></span>
-            `;
-
-            cliente.closest("tr")?.after(fila);
-        }
-
-        const valor = fila.querySelector(".valor-ruc");
-
-        if (valor) {
-            valor.textContent =
-                RUC_CLIENTES[cliente.value] || "No especificado";
-        }
+        valor.textContent =
+            RUC_CLIENTES[cliente.value] || "Seleccione un cliente";
     }
-
-    // ==========================================
+        // ==========================================
     // INICIALIZAR CADA INFORME
     // ==========================================
 
-function inicializarInforme(informe) {
+    function inicializarInforme(informe) {
+        establecerFechaInicial(informe);
+        actualizarDatosInforme(informe);
 
-    establecerFechaInicial(informe);
+        const campoFecha = obtenerCampo(informe, "fecha");
+        const campoLugar = obtenerCampo(informe, "lugarEjecucion");
+        const campoCliente = obtenerCampo(informe, "cliente");
 
-    actualizarDatosInforme(informe);
+        if (campoFecha) {
+            campoFecha.addEventListener("change", () => {
+                actualizarDatosInforme(informe);
+            });
 
-    const campoFecha = obtenerCampo(informe, "fecha");
-    const campoLugar = obtenerCampo(informe, "lugarEjecucion");
+            campoFecha.addEventListener("input", () => {
+                actualizarDatosInforme(informe);
+            });
+        }
 
-    if (campoFecha) {
-        campoFecha.addEventListener("change", () => {
-            actualizarDatosInforme(informe);
-        });
+        if (campoLugar) {
+            campoLugar.addEventListener("input", () => {
+                actualizarDatosInforme(informe);
+            });
+        }
 
-        campoFecha.addEventListener("input", () => {
-            actualizarDatosInforme(informe);
-        });
+        if (campoCliente) {
+            campoCliente.addEventListener("change", () => {
+                actualizarRuc(informe);
+            });
+        }
+
+        actualizarRuc(informe);
     }
-
-    if (campoLugar) {
-        campoLugar.addEventListener("input", () => {
-            actualizarDatosInforme(informe);
-        });
-    }
-
-    actualizarRuc(informe);
-}
 
     // ==========================================
     // RECOMENDACIONES INDEPENDIENTES
@@ -512,7 +500,8 @@ function inicializarInforme(informe) {
         mensajeEquipos.textContent =
             "La numeración se reinició correctamente.";
     });
-        // ==========================================
+
+    // ==========================================
     // OBTENER INFORMACIÓN DE UN INFORME
     // ==========================================
 
@@ -541,36 +530,50 @@ function inicializarInforme(informe) {
             ).trim();
         }).filter(Boolean);
 
-const fotografias = [
-    ...informe.querySelectorAll(".grupo-fotografico")
-].map(grupo => ({
-    titulo: grupo.querySelector("h3")?.textContent.trim() ||
-        "REGISTRO FOTOGRÁFICO",
+        const fotografias = [
+            ...informe.querySelectorAll(".grupo-fotografico")
+        ].map(grupo => ({
+            titulo: grupo.querySelector("h3")?.textContent.trim() ||
+                "REGISTRO FOTOGRÁFICO",
 
-    fotos: [
-        ...grupo.querySelectorAll(".espacio-foto")
-    ].map(espacio => {
-        const imagen = espacio.querySelector(".vista-foto");
+            fotos: [
+                ...grupo.querySelectorAll(".espacio-foto")
+            ].map(espacio => {
+                const imagen = espacio.querySelector(".vista-foto");
 
-        return {
-            elemento: imagen,
-            cargada:
-                espacio.classList.contains("tiene-foto") &&
-                Boolean(imagen?.src)
-        };
-    })
-}));
+                return {
+                    elemento: imagen,
+                    cargada:
+                        espacio.classList.contains("tiene-foto") &&
+                        Boolean(imagen?.src)
+                };
+            })
+        }));
+
+        const campoCliente = obtenerCampo(informe, "cliente");
 
         return {
             codigo: informe.querySelector(".valor-unique-id")?.textContent.trim(),
+
             cliente: obtenerValor(informe, "cliente"),
+
+            clienteNombre:
+                campoCliente?.selectedOptions[0]?.textContent.trim() || "",
+
+            rucCliente:
+                RUC_CLIENTES[obtenerValor(informe, "cliente")] || "",
+
             lugar: obtenerValor(informe, "lugarEjecucion"),
             area: obtenerValor(informe, "area"),
+
+            tecnicoResponsable: obtenerValor(informe, "tecnicoResponsable"),
+
             fecha: (
-    obtenerValor(informe, "fecha") ||
-    informe.querySelector('input[type="date"]')?.value ||
-    ""
-).trim(),
+                obtenerValor(informe, "fecha") ||
+                informe.querySelector('input[type="date"]')?.value ||
+                ""
+            ).trim(),
+
             observaciones: obtenerValor(informe, "observaciones"),
             equipos,
             recomendaciones,
@@ -695,11 +698,11 @@ const fotografias = [
 
             const { jsPDF } = window.jspdf;
 
-          let doc = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4"
-});
+            let doc = new jsPDF({
+                orientation: "portrait",
+                unit: "mm",
+                format: "a4"
+            });
 
             if (typeof doc.autoTable !== "function") {
                 throw new Error("No se cargó la librería AutoTable.");
@@ -879,19 +882,19 @@ const fotografias = [
             // GENERAR CADA INFORME
             // ======================================
 
-           for (let indice = 0; indice < informes.length; indice++) {
-    const informe = informes[indice];
+            for (let indice = 0; indice < informes.length; indice++) {
+                const informe = informes[indice];
 
-    // Crear un PDF independiente para cada equipo
-    doc = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4"
-    });
+                // Crear un PDF independiente para cada equipo
+                doc = new jsPDF({
+                    orientation: "portrait",
+                    unit: "mm",
+                    format: "a4"
+                });
 
-    y = 25;
+                y = 25;
 
-    const datos = obtenerDatosInforme(informe);
+                const datos = obtenerDatosInforme(informe);
 
                 // I. PORTADA Y NÚMERO
                 doc.setFont("helvetica", "bold");
@@ -915,30 +918,70 @@ const fotografias = [
                 // I. REQUERIMIENTO
                 tituloSeccion("I. REQUERIMIENTO");
 
-                crearTablaPDF(null, [
-                    ["Cliente", datos.cliente || "No especificado"],
-                    ["Lugar de ejecución", datos.lugar || "No especificado"],
-                    ["Área", datos.area || "No especificada"],
-                    ["Fecha", fechaLegible(datos.fecha)]
-                ]);
+                crearTablaPDF(
+                    ["CONCEPTO", "DETALLE"],
+                    [
+                        [
+                            "Cliente",
+                            datos.clienteNombre
+                                ? `${datos.clienteNombre} (RUC: ${datos.rucCliente})`
+                                : "No especificado"
+                        ],
+                        [
+                            "Local / Área",
+                            [datos.lugar, datos.area]
+                                .filter(Boolean)
+                                .join(" | ") || "No especificado"
+                        ],
+                        [
+                            "Fecha de Intervención",
+                            fechaLegible(datos.fecha)
+                        ],
+                        [
+                            "Técnico Responsable",
+                            datos.tecnicoResponsable || "No especificado"
+                        ]
+                    ]
+                );
 
                 escribirTexto(
                     "Brindar el servicio de mantenimiento preventivo de los equipos de UPS, baterías y transformadores."
                 );
 
-                // II. EPPS
-                tituloSeccion(
-                    "II. EPPS Y EQUIPO PARA LA EJECUCIÓN DEL SERVICIO"
-                );
+// ======================================
+// II. EPPS Y EQUIPO PARA LA EJECUCIÓN
+// ======================================
 
-                const epps = [
-                    ...informe.querySelectorAll(".lista-epps li")
-                ].map(item => [item.textContent.trim()]);
+tituloSeccion(
+    "II. EPPS Y EQUIPO PARA LA EJECUCIÓN DEL SERVICIO"
+);
 
-                crearTablaPDF(null, epps.length ? epps : [
-                    ["No se registraron equipos de protección."]
-                ]);
+const epps = [
+    ...informe.querySelectorAll(".lista-epps li")
+];
 
+if (epps.length > 0) {
+    epps.forEach(item => {
+        const texto = item.textContent.trim();
+
+        const lineas = doc.splitTextToSize(texto, anchoUtil - 8);
+
+        // Viñeta circular
+        doc.setFillColor(55, 65, 75);
+        doc.circle(margenIzq + 2, y - 1, 0.5, "F");
+
+        // Texto sin bordes ni recuadros
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(55, 65, 75);
+
+        doc.text(lineas, margenIzq + 7, y);
+
+        y += lineas.length * 4.5 + 2;
+    });
+} else {
+    escribirTexto("No se registraron equipos de protección.");
+}
                 // III. DATOS TÉCNICOS
                 tituloSeccion("III. DATOS TÉCNICOS DEL EQUIPO");
 
@@ -957,171 +1000,215 @@ const fotografias = [
                     `El ${fechaLegible(datos.fecha)}, el equipo técnico de INFRASOL hizo el ingreso a las instalaciones de ${datos.lugar || "No especificado"} para realizar los trabajos de mantenimiento preventivo de los UPS, banco de baterías y transformador.`
                 );
 
-                const actividades = [
-                    ...informe.querySelectorAll(".actividades-mantenimiento .actividad")
-                ];
-
-                actividades.forEach(actividad => {
-                    const parrafos = [...actividad.querySelectorAll("p")];
-
-                    parrafos.forEach(parrafo => {
-                        escribirTexto(parrafo.textContent.trim(), {
-                            tam: 8.5,
-                            espacio: 1
-                        });
-                    });
-
-                    y += 1;
-                });
 
 // ======================================
-// V. REGISTRO VISUAL
-// CADA SUBPUNTO EN UNA PÁGINA INDEPENDIENTE
+// ACTIVIDADES DE MANTENIMIENTO
+// CONSERVAR TÍTULOS Y SUBTÍTULOS DEL INFORME
 // ======================================
 
-// Empezar el registro visual en una página nueva
-doc.addPage();
-y = 25;
+const elementosActividades = [
+    ...informe.querySelectorAll(
+        ".actividades-mantenimiento > h3, .actividades-mantenimiento > .actividad"
+    )
+];
 
-// TÍTULO GENERAL
-doc.setFont("helvetica", "bold");
-doc.setFontSize(11);
-doc.setTextColor(...AZUL_OSCURO);
+elementosActividades.forEach(elemento => {
 
-doc.text("V. REGISTRO VISUAL", margenIzq, y);
+    // TÍTULOS PRINCIPALES:
+    // Mantenimiento Preventivo del UPS...
+    // Mantenimiento Preventivo de Transformador
+    if (elemento.tagName === "H3") {
 
-y += 12;
+        escribirTexto(elemento.textContent.trim(), {
+            tam: 10,
+            estilo: "bold",
+            color: AZUL_OSCURO,
+            espacio: 3
+        });
 
-// RECORRER LOS 7 SUBPUNTOS
-for (let indiceGrupo = 0;
-     indiceGrupo < datos.fotografias.length;
-     indiceGrupo++) {
-
-    const grupo = datos.fotografias[indiceGrupo];
-
-    // Cada subpunto, excepto el primero,
-    // comienza obligatoriamente en una página nueva.
-    if (indiceGrupo > 0) {
-        doc.addPage();
-        y = 25;
+        return;
     }
 
-    // ======================================
-    // RECUADRO GRIS DEL SUBPUNTO
-    // ======================================
+    // SUBTÍTULOS Y DESCRIPCIONES
+    const parrafos = [...elemento.querySelectorAll("p")];
 
-    const anchoTitulo = 110;
-    const altoTitulo = 11;
-    const xTitulo = (210 - anchoTitulo) / 2;
+    parrafos.forEach((parrafo, indice) => {
 
-    doc.setFillColor(190, 190, 190);
-    doc.setDrawColor(50, 50, 50);
-    doc.setLineWidth(0.35);
+        const texto = parrafo.textContent.trim();
 
-    doc.rect(
-        xTitulo,
-        y,
-        anchoTitulo,
-        altoTitulo,
-        "FD"
-    );
+        if (!texto) return;
 
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8);
-    doc.setTextColor(255, 255, 255);
-
-    doc.text(
-        grupo.titulo.toUpperCase(),
-        105,
-        y + 7,
-        { align: "center" }
-    );
-
-    y += 22;
-
-    // ======================================
-    // FOTOGRAFÍAS DEL SUBPUNTO
-    // ======================================
-
-    const fotosCargadas = grupo.fotos.filter(
-        foto => foto.cargada && foto.elemento
-    );
-
-    // Si no hay fotografías, conservar la página
-    // y mostrar únicamente el recuadro.
-    if (fotosCargadas.length === 0) {
-        continue;
-    }
-
-    for (const foto of fotosCargadas) {
-
-        const imagen = foto.elemento;
-
-        const imagenData = await imagenADataURL(imagen);
-
-        if (!imagenData) {
-            continue;
+        // Primer párrafo: subtítulo resaltado
+        if (indice === 0) {
+            escribirTexto(texto, {
+                tam: 9,
+                estilo: "bold",
+                color: AZUL_OSCURO,
+                espacio: 1
+            });
         }
 
-
-// Dimensiones máximas de cada fotografía
-// Reducidas para permitir colocar las dos imágenes
-const anchoMaximo = 110;
-const altoMaximo = 78;
-
-const proporcion =
-    imagen.naturalHeight / imagen.naturalWidth;
-
-let anchoFoto = anchoMaximo;
-let altoFoto = anchoFoto * proporcion;
-
-// Ajustar imágenes verticales
-if (altoFoto > altoMaximo) {
-    altoFoto = altoMaximo;
-    anchoFoto = altoFoto / proporcion;
-}
-
-// Centrar horizontalmente
-const xFoto = (210 - anchoFoto) / 2;
-
-// Verificar espacio disponible
-if (y + altoFoto > 265) {
-    console.warn(
-        "No hay espacio suficiente para la fotografía:",
-        grupo.titulo
-    );
-    continue;
-}
-
-        // Insertar fotografía
-        try {
-            const formato = imagenData.startsWith("data:image/png")
-                ? "PNG"
-                : "JPEG";
-
-            doc.addImage(
-                imagenData,
-                formato,
-                xFoto,
-                y,
-                anchoFoto,
-                altoFoto,
-                undefined,
-                "FAST"
-            );
-
-            // Espacio antes de la siguiente fotografía
-            y += altoFoto + 10;
-
-        } catch (error) {
-            console.error(
-                "Error al insertar fotografía:",
-                grupo.titulo,
-                error
-            );
+        // Segundo párrafo: descripción normal
+        else {
+            escribirTexto(texto, {
+                tam: 8.5,
+                estilo: "normal",
+                color: GRIS,
+                espacio: 2
+            });
         }
-    }
-}
+    });
+
+    y += 1;
+});
+
+                                // ======================================
+                // V. REGISTRO VISUAL
+                // CADA SUBPUNTO EN UNA PÁGINA INDEPENDIENTE
+                // ======================================
+
+                // Empezar el registro visual en una página nueva
+                doc.addPage();
+                y = 25;
+
+                // TÍTULO GENERAL
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.setTextColor(...AZUL_OSCURO);
+
+                doc.text("V. REGISTRO VISUAL", margenIzq, y);
+
+                y += 12;
+
+                // RECORRER LOS 7 SUBPUNTOS
+                for (
+                    let indiceGrupo = 0;
+                    indiceGrupo < datos.fotografias.length;
+                    indiceGrupo++
+                ) {
+                    const grupo = datos.fotografias[indiceGrupo];
+
+                    // Cada subpunto, excepto el primero,
+                    // comienza obligatoriamente en una página nueva.
+                    if (indiceGrupo > 0) {
+                        doc.addPage();
+                        y = 25;
+                    }
+
+                    // ======================================
+                    // RECUADRO GRIS DEL SUBPUNTO
+                    // ======================================
+
+                    const anchoTitulo = 110;
+                    const altoTitulo = 11;
+                    const xTitulo = (210 - anchoTitulo) / 2;
+
+                    doc.setFillColor(190, 190, 190);
+                    doc.setDrawColor(50, 50, 50);
+                    doc.setLineWidth(0.35);
+
+                    doc.rect(
+                        xTitulo,
+                        y,
+                        anchoTitulo,
+                        altoTitulo,
+                        "FD"
+                    );
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(8);
+                    doc.setTextColor(255, 255, 255);
+
+                    doc.text(
+                        grupo.titulo.toUpperCase(),
+                        105,
+                        y + 7,
+                        { align: "center" }
+                    );
+
+                    y += 22;
+
+                    // ======================================
+                    // FOTOGRAFÍAS DEL SUBPUNTO
+                    // ======================================
+
+                    const fotosCargadas = grupo.fotos.filter(
+                        foto => foto.cargada && foto.elemento
+                    );
+
+                    // Si no hay fotografías, conservar la página
+                    // y mostrar únicamente el recuadro.
+                    if (fotosCargadas.length === 0) {
+                        continue;
+                    }
+
+                    for (const foto of fotosCargadas) {
+                        const imagen = foto.elemento;
+
+                        const imagenData = await imagenADataURL(imagen);
+
+                        if (!imagenData) {
+                            continue;
+                        }
+
+                        // Dimensiones máximas de cada fotografía
+                        const anchoMaximo = 110;
+                        const altoMaximo = 78;
+
+                        const proporcion =
+                            imagen.naturalHeight / imagen.naturalWidth;
+
+                        let anchoFoto = anchoMaximo;
+                        let altoFoto = anchoFoto * proporcion;
+
+                        // Ajustar imágenes verticales
+                        if (altoFoto > altoMaximo) {
+                            altoFoto = altoMaximo;
+                            anchoFoto = altoFoto / proporcion;
+                        }
+
+                        // Centrar horizontalmente
+                        const xFoto = (210 - anchoFoto) / 2;
+
+                        // Verificar espacio disponible
+                        if (y + altoFoto > 265) {
+                            console.warn(
+                                "No hay espacio suficiente para la fotografía:",
+                                grupo.titulo
+                            );
+                            continue;
+                        }
+
+                        // Insertar fotografía
+                        try {
+                            const formato = imagenData.startsWith("data:image/png")
+                                ? "PNG"
+                                : "JPEG";
+
+                            doc.addImage(
+                                imagenData,
+                                formato,
+                                xFoto,
+                                y,
+                                anchoFoto,
+                                altoFoto,
+                                undefined,
+                                "FAST"
+                            );
+
+                            // Espacio antes de la siguiente fotografía
+                            y += altoFoto + 10;
+
+                        } catch (error) {
+                            console.error(
+                                "Error al insertar fotografía:",
+                                grupo.titulo,
+                                error
+                            );
+                        }
+                    }
+                }
+
                 // ======================================
                 // VI. OBSERVACIONES
                 // COMENZAR EN UNA PÁGINA NUEVA
@@ -1143,21 +1230,21 @@ if (y + altoFoto > 265) {
                 tituloSeccion("VII. RECOMENDACIONES");
 
                 if (datos.recomendaciones.length) {
-datos.recomendaciones.forEach((recomendacion) => {
+                    datos.recomendaciones.forEach(recomendacion => {
 
-    // Convertir todo el contenido en un solo párrafo
-    const textoContinuo = recomendacion
-        .replace(/\s+/g, " ")
-        .trim();
+                        // Convertir todo el contenido en un solo párrafo
+                        const textoContinuo = recomendacion
+                            .replace(/\s+/g, " ")
+                            .trim();
 
-    escribirTexto(textoContinuo, {
-        x: margenIzq,
-        ancho: anchoUtil,
-        tam: 9,
-        espacio: 4
-    });
+                        escribirTexto(textoContinuo, {
+                            x: margenIzq,
+                            ancho: anchoUtil,
+                            tam: 9,
+                            espacio: 4
+                        });
 
-});
+                    });
                 } else {
                     escribirTexto("No se registraron recomendaciones.");
                 }
@@ -1172,7 +1259,10 @@ datos.recomendaciones.forEach((recomendacion) => {
                 doc.save(nombreArchivo);
             }
 
-            // ACTUALIZAR UNIQUE ID DESPUÉS DE GENERAR TODOS LOS PDF
+            // ==========================================
+            // ACTUALIZAR UNIQUE ID DESPUÉS DE GENERAR
+            // ==========================================
+
             const siguienteCodigo = avanzarUniqueId(
                 codigoInicial,
                 informes.length
@@ -1188,24 +1278,6 @@ datos.recomendaciones.forEach((recomendacion) => {
 
             mensajeEquipos.textContent =
                 `Se generaron ${informes.length} PDF independientes. Próximo UNIQUE ID: ${siguienteCodigo}`;
-
-            // ======================================
-            // ACTUALIZAR UNIQUE ID
-            // SOLO DESPUÉS DE GENERAR EL PDF
-            // ======================================
-
-
-            uniqueId.value = siguienteCodigo;
-
-            idInformeActual = siguienteCodigo;
-
-            localStorage.setItem(
-                CLAVE_UNIQUE_ID,
-                siguienteCodigo
-            );
-
-            mensajeEquipos.textContent =
-                `PDF generado correctamente. Próximo UNIQUE ID: ${siguienteCodigo}`;
 
         } catch (error) {
             console.error("Error al generar el PDF:", error);
