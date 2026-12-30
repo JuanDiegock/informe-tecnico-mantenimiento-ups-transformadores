@@ -97,85 +97,84 @@
                 </p>
             </div>
 
+
             <!-- MÓDULO I -->
             <section class="modulo">
 
+                <!-- CUADRO DE CONCEPTO Y DETALLE -->
+                <table class="tabla-datos">
+                    <thead>
+                        <tr>
+                            <th>CONCEPTO</th>
+                            <th>DETALLE</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Cliente</td>
+                            <td>
+                                <select data-campo="cliente">
+                                    <option value="">Seleccione un cliente</option>
+                                    <option value="20608300393">COMPAÑÍA FOOD RETAIL</option>
+                                    <option value="20492092313">MAKRO SUPERMAYORISTA</option>
+                                    <option value="20607281921">OSLO</option>
+                                    <option value="20493020618">TIENDAS PERUANAS (OECHSLE)</option>
+                                </select>
+
+                                <small class="ruc-cliente">
+                                    RUC: <span class="valor-ruc">Seleccione un cliente</span>
+                                </small>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Local</td>
+                            <td>
+                                <input
+                                    type="text"
+                                    data-campo="lugarEjecucion"
+                                    placeholder="Ingrese el local"
+                                >
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Área</td>
+                            <td>
+                                <input
+                                    type="text"
+                                    data-campo="area"
+                                    placeholder="Ingrese el área"
+                                >
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Fecha de Intervención</td>
+                            <td>
+                                <input
+                                    type="date"
+                                    data-campo="fecha"
+                                >
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Técnico Responsable</td>
+                            <td>
+                                <input
+                                    type="text"
+                                    data-campo="tecnicoResponsable"
+                                    placeholder="Ingrese el técnico responsable"
+                                >
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- TÍTULO DEL MÓDULO I -->
                 <h2>I. REQUERIMIENTO</h2>
-
-
-
-<table class="tabla-datos">
-    <thead>
-        <tr>
-            <th>CONCEPTO</th>
-            <th>DETALLE</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        <tr>
-            <td>Cliente</td>
-            <td>
-                <select data-campo="cliente">
-                    <option value="">Seleccione un cliente</option>
-                    <option value="20608300393">COMPAÑÍA FOOD RETAIL</option>
-                    <option value="20492092313">MAKRO SUPERMAYORISTA</option>
-                    <option value="20607281921">OSLO</option>
-                    <option value="20493020618">TIENDAS PERUANAS (OECHSLE)</option>
-                </select>
-
-                <small class="ruc-cliente">
-                    RUC: <span class="valor-ruc">Seleccione un cliente</span>
-                </small>
-            </td>
-        </tr>
-
-        <tr>
-            <td>Local</td>
-            <td>
-                <input
-                    type="text"
-                    data-campo="lugarEjecucion"
-                    placeholder="Ingrese el local"
-                >
-            </td>
-        </tr>
-
-        <tr>
-            <td>Área</td>
-            <td>
-                <input
-                    type="text"
-                    data-campo="area"
-                    placeholder="Ingrese el área"
-                >
-            </td>
-        </tr>
-
-        <tr>
-            <td>Fecha de Intervención</td>
-            <td>
-                <input
-                    type="date"
-                    data-campo="fecha"
-                >
-            </td>
-        </tr>
-
-        <tr>
-            <td>Técnico Responsable</td>
-            <td>
-                <input
-                    type="text"
-                    data-campo="tecnicoResponsable"
-                    placeholder="Ingrese el técnico responsable"
-                >
-            </td>
-        </tr>
-    </tbody>
-</table>
-
-
 
                 <p class="texto-requerimiento">
                     Brindar el servicio de mantenimiento preventivo de los
@@ -544,6 +543,62 @@
 
                     <td>
                         <textarea class="campo-editable-matriz" data-riesgo="accion">Implementar un sistema de aire acondicionado y realizar trabajos de hermetización del ambiente para controlar la temperatura y evitar el ingreso de polvo.</textarea>
+
+                        <button type="button" class="btn-eliminar-riesgo">
+                            Eliminar fila
+                        </button>
+                    </td>
+
+                </tr>
+
+                <!-- FILA 3: MANTENIMIENTO PREVENTIVO DE UPS -->
+                <tr class="fila-riesgo">
+
+                    <td>
+                        <textarea
+                            class="campo-editable-matriz"
+                            data-riesgo="aspecto"
+                        >03. Mantenimiento preventivo de UPS</textarea>
+                    </td>
+
+                    <td>
+                        <textarea
+                            class="campo-editable-matriz"
+                            data-riesgo="hallazgo"
+                        >Se requiere mantener un programa periódico de mantenimiento preventivo para verificar las condiciones operativas y el estado de los componentes internos de los equipos UPS.</textarea>
+                    </td>
+
+                    <td>
+                        <label>Nivel de riesgo</label>
+
+                        <select class="campo-editable-matriz" data-riesgo="nivel">
+                            <option value="ALTO / CRÍTICO">ALTO / CRÍTICO</option>
+                            <option value="MEDIO" selected>MEDIO</option>
+                            <option value="BAJO">BAJO</option>
+                        </select>
+
+                        <label>Título del riesgo</label>
+
+                        <input
+                            type="text"
+                            class="campo-editable-matriz"
+                            data-riesgo="titulo"
+                            value="03. Mantenimiento preventivo de UPS"
+                        >
+
+                        <label>Descripción del riesgo</label>
+
+                        <textarea
+                            class="campo-editable-matriz"
+                            data-riesgo="descripcion"
+                        >La falta de mantenimiento periódico puede ocasionar fallas inesperadas, reducir la vida útil de los equipos y comprometer su disponibilidad operativa.</textarea>
+                    </td>
+
+                    <td>
+                        <textarea
+                            class="campo-editable-matriz"
+                            data-riesgo="accion"
+                        >Continuar realizando los mantenimientos preventivos de manera semestral (cada 6 meses), a fin de garantizar el correcto funcionamiento, detectar posibles anomalías y prevenir fallas.</textarea>
 
                         <button type="button" class="btn-eliminar-riesgo">
                             Eliminar fila
