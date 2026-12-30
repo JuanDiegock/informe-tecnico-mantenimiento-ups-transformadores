@@ -1092,9 +1092,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 doc.line(margenIzq, y, 195, y);
                 y += 8;
 
-                // I. REQUERIMIENTO
-                tituloSeccion("I. REQUERIMIENTO");
 
+                // I. REQUERIMIENTO
+
+                // PRIMERO: CUADRO DE CONCEPTO Y DETALLE
                 crearTablaPDF(
                     ["CONCEPTO", "DETALLE"],
                     [
@@ -1120,6 +1121,9 @@ document.addEventListener("DOMContentLoaded", () => {
                         ]
                     ]
                 );
+
+                // SEGUNDO: TÍTULO DEL MÓDULO I
+                tituloSeccion("I. REQUERIMIENTO");
 
                 escribirTexto(
                     "Brindar el servicio de mantenimiento preventivo de los equipos de UPS, baterías y transformadores."
@@ -1431,7 +1435,7 @@ elementosActividades.forEach(elemento => {
                         "ÍTEM / ASPECTO EVALUADO",
                         "HALLAZGO / CONDICIÓN OBSERVADA",
                         "NIVEL DE RIESGO Y SALVEDAD DE GARANTÍA",
-                        "ACCIÓN CORRECTIVA Y PLAZO (SLA)"
+                        "ACCIÓN CORRECTIVA Y P  LAZO (SLA)"
                     ],
 
                     filasMatriz.length
