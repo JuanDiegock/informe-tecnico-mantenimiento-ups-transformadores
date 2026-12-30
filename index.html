@@ -440,49 +440,130 @@
 
             </section>
 
-            <!-- MÓDULO VI -->
-            <section class="modulo modulo-observaciones">
 
-                <h2>VI. OBSERVACIONES</h2>
 
-                <textarea
-                    data-campo="observaciones"
-                    class="campo-observaciones"
-                    placeholder="Escriba las observaciones del servicio realizado..."
-                ></textarea>
 
-            </section>
+<!-- MÓDULO VI: MATRIZ DE DIAGNÓSTICO -->
+<section class="modulo modulo-matriz-riesgos">
 
-            <!-- MÓDULO VII -->
-            <section class="modulo modulo-recomendaciones">
+    <h2>VI. MATRIZ DE DIAGNÓSTICO, RIESGOS TÉCNICOS Y ACCIONES CORRECTIVAS</h2>
 
-                <h2>VII. RECOMENDACIONES</h2>
+    <div class="contenedor-matriz-riesgos">
+        <table class="tabla-matriz-riesgos">
 
-                <ul class="lista-recomendaciones">
-                    <li>
-                        <span class="texto-recomendacion">
-                            Continuar con un programa semestral de mantenimiento preventivo,
-                            que incluya pruebas de autonomía, medición por bloque de batería,
-                            y revisión del sistema de ventilación y carga.
-                        </span>
+            <thead>
+                <tr>
+                    <th>Ítem / Aspecto Evaluado</th>
+                    <th>Hallazgo / Condición Observada</th>
+                    <th>Nivel de Riesgo y Salvedad de Garantía</th>
+                    <th>Acción Correctiva y Plazo (SLA)</th>
+                </tr>
+            </thead>
 
-                        <button
-                            type="button"
-                            class="btn-eliminar-recomendacion"
+            <tbody class="lista-filas-riesgos">
+
+                <!-- FILA 1 -->
+                <tr class="fila-riesgo">
+
+                    <td>
+                        <textarea class="campo-editable-matriz" data-riesgo="aspecto">01. Baterías del UPS</textarea>
+                    </td>
+
+                    <td>
+                        <textarea class="campo-editable-matriz" data-riesgo="hallazgo">Las baterías instaladas presentan una antigüedad cercana o superior a su vida útil recomendada, lo que podría comprometer la autonomía del equipo ante interrupciones del suministro eléctrico.</textarea>
+                    </td>
+
+                    <td>
+                        <label>Nivel de riesgo</label>
+
+                        <select class="campo-editable-matriz" data-riesgo="nivel">
+                            <option value="ALTO / CRÍTICO" selected>ALTO / CRÍTICO</option>
+                            <option value="MEDIO">MEDIO</option>
+                            <option value="BAJO">BAJO</option>
+                        </select>
+
+                        <label>Título del riesgo</label>
+
+                        <input
+                            type="text"
+                            class="campo-editable-matriz"
+                            data-riesgo="titulo"
+                            value="01. Riesgo de pérdida de autonomía"
                         >
-                            Eliminar
+
+                        <label>Descripción del riesgo</label>
+
+                        <textarea class="campo-editable-matriz" data-riesgo="descripcion">Posible pérdida de autonomía y falta de respaldo energético ante cortes de energía.</textarea>
+
+                    </td>
+
+                    <td>
+                        <textarea class="campo-editable-matriz" data-riesgo="accion">Realizar el reemplazo del banco de baterías por unidades nuevas, a fin de garantizar la autonomía y el correcto funcionamiento del UPS.</textarea>
+
+                        <button type="button" class="btn-eliminar-riesgo">
+                            Eliminar fila
                         </button>
-                    </li>
-                </ul>
+                    </td>
 
-                <button
-                    type="button"
-                    class="btn-agregar-recomendacion"
-                >
-                    + Agregar recomendación
-                </button>
+                </tr>
 
-            </section>
+                <!-- FILA 2 -->
+                <tr class="fila-riesgo">
+
+                    <td>
+                        <textarea class="campo-editable-matriz" data-riesgo="aspecto">02. Hermetización y climatización del ambiente</textarea>
+                    </td>
+
+                    <td>
+                        <textarea class="campo-editable-matriz" data-riesgo="hallazgo">El ambiente donde se encuentran instalados los equipos UPS no cuenta con un sistema de climatización ni con una adecuada hermetización, permitiendo el ingreso de polvo y generando condiciones de temperatura elevada.</textarea>
+                    </td>
+
+                    <td>
+                        <label>Nivel de riesgo</label>
+
+                        <select class="campo-editable-matriz" data-riesgo="nivel">
+                            <option value="ALTO / CRÍTICO" selected>ALTO / CRÍTICO</option>
+                            <option value="MEDIO">MEDIO</option>
+                            <option value="BAJO">BAJO</option>
+                        </select>
+
+                        <label>Título del riesgo</label>
+
+                        <input
+                            type="text"
+                            class="campo-editable-matriz"
+                            data-riesgo="titulo"
+                            value="02. Riesgo por acumulación de polvo y sobretemperatura"
+                        >
+
+                        <label>Descripción del riesgo</label>
+
+                        <textarea class="campo-editable-matriz" data-riesgo="descripcion">Acumulación de polvo y sobretemperatura, lo que puede ocasionar deterioro prematuro de los componentes internos y afectar la vida útil de los equipos.</textarea>
+
+                    </td>
+
+                    <td>
+                        <textarea class="campo-editable-matriz" data-riesgo="accion">Implementar un sistema de aire acondicionado y realizar trabajos de hermetización del ambiente para controlar la temperatura y evitar el ingreso de polvo.</textarea>
+
+                        <button type="button" class="btn-eliminar-riesgo">
+                            Eliminar fila
+                        </button>
+                    </td>
+
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <button type="button" class="btn-agregar-riesgo">
+        + Agregar riesgo
+    </button>
+
+</section>
+
+
+
 
         </article>
 
