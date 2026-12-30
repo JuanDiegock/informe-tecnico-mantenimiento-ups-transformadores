@@ -407,22 +407,185 @@ document.addEventListener("DOMContentLoaded", () => {
         textarea.focus();
     }
 
+
+    // ==========================================
+    // NUMERACIÓN AUTOMÁTICA DE LA MATRIZ
+    // ==========================================
+
+    function actualizarNumeracionMatriz(informe) {
+        const filas = informe.querySelectorAll(".fila-riesgo");
+
+        filas.forEach((fila, indice) => {
+            const numero = String(indice + 1).padStart(2, "0");
+
+            const campoAspecto = fila.querySelector(
+                '[data-riesgo="aspecto"]'
+            );
+
+            const campoTitulo = fila.querySelector(
+                '[data-riesgo="titulo"]'
+            );
+
+            if (campoAspecto) {
+                const texto = campoAspecto.value
+                    .replace(/^\d{2}\.\s*/, "")
+                    .trim();
+
+                campoAspecto.value = `${numero}. ${texto}`;
+            }
+
+            if (campoTitulo) {
+                const texto = campoTitulo.value
+                    .replace(/^\d{2}\.\s*/, "")
+                    .trim();
+
+                campoTitulo.value = texto
+                    ? `${numero}. ${texto}`
+                    : `${numero}. `;
+            }
+        });
+    }
+
+    // ==========================================
+    // EVENTOS DE RECOMENDACIONES Y MATRIZ
+    // ==========================================
+
     contenedorInformes.addEventListener("click", evento => {
-        const botonAgregar = evento.target.closest(
+
+        // AGREGAR RECOMENDACIÓN
+        const botonAgregarRecomendacion = evento.target.closest(
             ".btn-agregar-recomendacion"
         );
 
-        if (botonAgregar) {
-            const informe = botonAgregar.closest(".informe-equipo");
-            if (informe) agregarRecomendacion(informe);
+        if (botonAgregarRecomendacion) {
+            const informe = botonAgregarRecomendacion.closest(
+                ".informe-equipo"
+            );
+
+            if (informe) {
+                agregarRecomendacion(informe);
+            }
         }
 
-        const botonEliminar = evento.target.closest(
+        // ELIMINAR RECOMENDACIÓN
+        const botonEliminarRecomendacion = evento.target.closest(
             ".btn-eliminar-recomendacion"
         );
 
-        if (botonEliminar) {
-            botonEliminar.closest("li")?.remove();
+        if (botonEliminarRecomendacion) {
+            botonEliminarRecomendacion.closest("li")?.remove();
+        }
+
+        // AGREGAR FILA DE RIESGO
+        const botonAgregarRiesgo = evento.target.closest(
+            ".btn-agregar-riesgo"
+        );
+
+        if (botonAgregarRiesgo) {
+            const informe = botonAgregarRiesgo.closest(
+                ".informe-equipo"
+            );
+
+            if (informe) {
+                const lista = informe.querySelector(
+                    ".lista-filas-riesgos"
+                );
+
+                if (lista) {
+                    const fila = document.createElement("tr");
+                    fila.classList.add("fila-riesgo");
+
+                    fila.innerHTML = `
+                        <td>
+                            <textarea
+                                class="campo-editable-matriz"
+                                data-riesgo="aspecto"
+                                placeholder="Aspecto evaluado"
+                            ></textarea>
+                        </td>
+
+                        <td>
+                            <textarea
+                                class="campo-editable-matriz"
+                                data-riesgo="hallazgo"
+                                placeholder="Ingrese el hallazgo observado..."
+                            ></textarea>
+                        </td>
+
+                        <td>
+                            <label>Nivel de riesgo</label>
+
+                            <select
+                                class="campo-editable-matriz"
+                                data-riesgo="nivel"
+                            >
+                                <option value="ALTO / CRÍTICO">
+                                    ALTO / CRÍTICO
+                                </option>
+                                <option value="MEDIO" selected>
+                                    MEDIO
+                                </option>
+                                <option value="BAJO">
+                                    BAJO
+                                </option>
+                            </select>
+
+                            <label>Título del riesgo</label>
+
+                            <input
+                                class="campo-editable-matriz"
+                                type="text"
+                                data-riesgo="titulo"
+                                placeholder="Título del riesgo"
+                            >
+
+                            <label>Descripción del riesgo</label>
+
+                            <textarea
+                                class="campo-editable-matriz"
+                                data-riesgo="descripcion"
+                                placeholder="Descripción del riesgo"
+                            ></textarea>
+                        </td>
+
+                        <td>
+                            <textarea
+                                class="campo-editable-matriz"
+                                data-riesgo="accion"
+                                placeholder="Acción correctiva y plazo..."
+                            ></textarea>
+
+                            <button
+                                type="button"
+                                class="btn-eliminar-riesgo"
+                            >
+                                Eliminar fila
+                            </button>
+                        </td>
+                    `;
+
+                    lista.appendChild(fila);
+
+                    actualizarNumeracionMatriz(informe);
+                }
+            }
+        }
+
+        // ELIMINAR FILA DE RIESGO
+        const botonEliminarRiesgo = evento.target.closest(
+            ".btn-eliminar-riesgo"
+        );
+
+        if (botonEliminarRiesgo) {
+            const informe = botonEliminarRiesgo.closest(
+                ".informe-equipo"
+            );
+
+            botonEliminarRiesgo.closest(".fila-riesgo")?.remove();
+
+            if (informe) {
+                actualizarNumeracionMatriz(informe);
+            }
         }
     });
 
@@ -549,6 +712,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 };
             })
         }));
+                const matriz = [
+            ...informe.querySelectorAll(".fila-riesgo")
+        ].map(fila => ({
+            aspecto: fila.querySelector('[data-riesgo="aspecto"]')?.value.trim() || "",
+            hallazgo: fila.querySelector('[data-riesgo="hallazgo"]')?.value.trim() || "",
+            nivel: fila.querySelector('[data-riesgo="nivel"]')?.value || "",
+            titulo: fila.querySelector('[data-riesgo="titulo"]')?.value.trim() || "",
+            descripcion: fila.querySelector('[data-riesgo="descripcion"]')?.value.trim() || "",
+            accion: fila.querySelector('[data-riesgo="accion"]')?.value.trim() || ""
+        }));
 
         const campoCliente = obtenerCampo(informe, "cliente");
 
@@ -577,6 +750,7 @@ document.addEventListener("DOMContentLoaded", () => {
             observaciones: obtenerValor(informe, "observaciones"),
             equipos,
             recomendaciones,
+            matriz,
             fotografias
         };
     }
@@ -868,9 +1042,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         halign: "center"
                     },
 
+                   
                     alternateRowStyles: {
                         fillColor: [248, 251, 253]
                     },
+
+                    columnStyles: opciones.columnStyles || {},
 
                     rowPageBreak: "avoid"
                 });
@@ -1209,45 +1386,69 @@ elementosActividades.forEach(elemento => {
                     }
                 }
 
+
+
                 // ======================================
-                // VI. OBSERVACIONES
-                // COMENZAR EN UNA PÁGINA NUEVA
+                // VI. MATRIZ DE DIAGNÓSTICO, RIESGOS
+                // TÉCNICOS Y ACCIONES CORRECTIVAS
                 // ======================================
 
                 doc.addPage();
                 y = 25;
 
-                tituloSeccion("VI. OBSERVACIONES");
-
-                escribirTexto(
-                    datos.observaciones || "No se registraron observaciones."
+                tituloSeccion(
+                    "VI. MATRIZ DE DIAGNÓSTICO, RIESGOS TÉCNICOS Y ACCIONES CORRECTIVAS"
                 );
 
-                // ======================================
-                // VII. RECOMENDACIONES
-                // ======================================
+                const filasMatriz = datos.matriz.map((item, indice) => {
+                    const numero = String(indice + 1).padStart(2, "0");
 
-                tituloSeccion("VII. RECOMENDACIONES");
+                    const aspecto = (item.aspecto || "")
+                        .replace(/^\d{2}\.\s*/, "")
+                        .trim();
 
-                if (datos.recomendaciones.length) {
-                    datos.recomendaciones.forEach(recomendacion => {
+                    const tituloRiesgo = (item.titulo || "")
+                        .replace(/^\d{2}\.\s*/, "")
+                        .trim();
 
-                        // Convertir todo el contenido en un solo párrafo
-                        const textoContinuo = recomendacion
-                            .replace(/\s+/g, " ")
-                            .trim();
+                    return [
+                        `${numero}. ${aspecto || "Aspecto no especificado"}`,
 
-                        escribirTexto(textoContinuo, {
-                            x: margenIzq,
-                            ancho: anchoUtil,
-                            tam: 9,
-                            espacio: 4
-                        });
+                        item.hallazgo || "—",
 
-                    });
-                } else {
-                    escribirTexto("No se registraron recomendaciones.");
-                }
+                        [
+                            item.nivel || "MEDIO",
+                            `${numero}. ${tituloRiesgo || "Riesgo no especificado"}`,
+                            item.descripcion || "Sin descripción registrada."
+                        ].join("\n\n"),
+
+                        item.accion || "—"
+                    ];
+                });
+
+                crearTablaPDF(
+                    [
+                        "ÍTEM / ASPECTO EVALUADO",
+                        "HALLAZGO / CONDICIÓN OBSERVADA",
+                        "NIVEL DE RIESGO Y SALVEDAD DE GARANTÍA",
+                        "ACCIÓN CORRECTIVA Y PLAZO (SLA)"
+                    ],
+
+                    filasMatriz.length
+                        ? filasMatriz
+                        : [["—", "Sin registros", "—", "—"]],
+
+                    {
+                        fontSize: 7.5,
+
+                        columnStyles: {
+                            0: { cellWidth: 36 },
+                            1: { cellWidth: 48 },
+                            2: { cellWidth: 54 },
+                            3: { cellWidth: 42 }
+                        }
+                    }
+                );
 
                 // ENCABEZADO Y PIE DEL PDF ACTUAL
                 encabezadoPie();
