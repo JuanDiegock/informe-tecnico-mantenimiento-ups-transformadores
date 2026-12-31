@@ -334,15 +334,234 @@ document.addEventListener("DOMContentLoaded", () => {
         "20493020618": "20493020618"
     };
 
-    function actualizarRuc(informe) {
-        const cliente = obtenerCampo(informe, "cliente");
-        const valor = informe.querySelector(".valor-ruc");
+const LOCALES_CLIENTES = {
+    "20608300393": [
+        "Jockey Plaza - PVH",
+        "Higuereta - PVH",
+        "Brasil - PVH",
+        "Cortijo - PVH",
+        "Callao - PVH",
+        "Ate - PVH",
+        "Bolichera - PVH",
+        "Risso - PVH",
+        "Los Olivos - PVH",
+        "Comas - PVH",
+        "Trujillo - PVH",
+        "Chiclayo - PVH",
+        "Arequipa - PVH",
+        "Ceres - PVH",
+        "Pro - PVH",
+        "Huancayo - PVH",
+        "Izaguirre - PVH",
+        "Alfonso Ugarte - PVH",
+        "Universitaria - PVH",
+        "Puente Piedra - PVH",
+        "SJ Lurigancho - PVH",
+        "Ica - PVH",
+        "El Chacarero - PVH",
+        "Santa Clara - PVH",
+        "Colonial - PVH",
+        "Centro Civico - PVH",
+        "Chimbote - PVH",
+        "Chosica - PVH",
+        "Chincha - PVH",
+        "Piura - PVH",
+        "Huacho - PVH",
+        "Nvo Chimbote - PVH",
+        "Tacna - PVH",
+        "Juliaca - PVH",
+        "Guardia Civil - PVH",
+        "LurIn - PVH",
+        "Talara - PVH",
+        "Puno - PVH",
+        "San Borja - PVH",
+        "Acho - PVH",
+        "Huanuco - PVO",
+        "Rimac Alcazar - PVH",
+        "Huaral - PVH",
+        "Sullana - PVH",
+        "San Isidro - PVH",
+        "Salaverry - PVH",
+        "Paita - PVH",
+        "Cusco Mall - PVH",
+        "Barranca - PVH",
+        "Cajamarca - PVH",
+        "Brena - PVH",
+        "Ventanilla - PVH",
+        "Valle Hermoso - PVH",
+        "La Molina - PVH",
+        "Pucallpa - PVO",
+        "Grifo Mexico - PVH",
+        "Pisco - PVH",
+        "Jaen - PVO",
+        "Moquegua - PVH",
+        "Talara Municipalidad - PVH",
+        "El Agustino - PVH",
+        "Armado de canastas",
+        "La Curva - PVH",
+        "Ves Placita - PVH",
+        "Sucre - PVH",
+        "Tarapoto - PVO",
+        "Ilo - PVH",
+        "Tumbes - PVH",
+        "Puruchuco - PVH",
+        "Chiclayo Aventura - PVH",
+        "Miraflores - PVH",
+        "Caminos del Inca - PVS",
+        "Art Express - PVS",
+        "El Ejercito - PVS",
+        "Salamanca - PVS",
+        "Ayacucho - PVS",
+        "Corpac - PVS",
+        "Dasso - PVS",
+        "San Jorge - PVS",
+        "Alameda Sur - PVS",
+        "El Tambo Huancayo - PVS",
+        "Villa el Salvador - PVS",
+        "Multiplaza - PVS",
+        "Trujillo Mansiche - PVS",
+        "Chorrillos Iglesias - PVS",
+        "Magdalena - PVS",
+        "Cine Rimac - PVS",
+        "Grifo Kio - PVS",
+        "La Paz - PVS",
+        "Villa Marina - PVS",
+        "Proceres - PVS",
+        "La Victoria - PVS",
+        "La Perla - PVS",
+        "Trujillo Valcarcel - PVS",
+        "Chaclacayo - PVS",
+        "Bolognesi - PVE",
+        "Santa Cruz - PVE",
+        "Supermercados SKA - PVE",
+        "Centro Trujillo - PVE",
+        "Jiron de la Union - PVE",
+        "San Miguel - PVH",
+        "Cusco Wanchaq - PVH",
+        "Mercaderes - PVS",
+        "Primavera - PVH",
+        "Aventura SJL - PVH",
+        "Pezet - VIV",
+        "Benavides - VIV",
+        "Dos de Mayo - VIV",
+        "Monterrico - VIV",
+        "Javier Prado - VIV",
+        "Libertadores - VIV",
+        "Asia - VIV",
+        "Destinos del Sabor - VIV",
+        "Pardo - VIV",
+        "Alm. Santa Rosa",
+        "Oficinas Morelli"
+    ],
 
-        if (!cliente || !valor) return;
+    "20492092313": [
+        "Zarate 2 - MK",
+        "Cusco - MK",
+        "Piura 2 - MK",
+        "Arequipa 2 - MK",
+        "Sullana - MK",
+        "Independencia - MK",
+        "Callao - MK",
+        "Santa Anita - MK",
+        "Surco - MK",
+        "Arequipa - MK",
+        "Chiclayo - MK",
+        "Zarate - MK",
+        "Trujillo - MK",
+        "Piura - MK",
+        "Comas - MK",
+        "Villa El Salvador - MK",
+        "Huancayo - MK",
+        "Chincha - MK",
+        "Ica - MK",
+        "Huacho - MK",
+        "Trujillo 2 - MK",
+        "Cercado - MK",
+        "Chorrillos - MK",
+        "Chimbote - MK",
+        "Cañete - MK",
+        "SMP - MK",
+        "SJM - MK",
+        "HO (Oficina Central) - MK",
+        "Cusco - MK (Centro Comercial)"
+    ],
 
-        valor.textContent =
-            RUC_CLIENTES[cliente.value] || "Seleccione un cliente";
+    "20607281921": [
+        "Punta Negra",
+        "VES Aldea",
+        "Arequipa",
+        "Arequipa 2",
+        "Callao LATAM",
+        "Chiclayo",
+        "Chiclayo 2",
+        "Huachipa",
+        "Huachipa Merkao",
+        "Huancayo",
+        "Piura Aldeas",
+        "Punta Hermosa",
+        "Trujillo Ventanilla",
+        "Ventanilla"
+    ],
+
+    "20493020618": [
+        "Arequipa - OE",
+        "Cajamarca - OE",
+        "Cusco - OE",
+        "Huanuco - OE",
+        "Juliaca - OE",
+        "Lima Norte - OE",
+        "Megaplaza - OE",
+        "Miraflores - OE",
+        "Pucallpa - OE",
+        "Salaverry - OE",
+        "San Borja - OE",
+        "SJL - OE",
+        "Barranca - OE",
+        "Centro Civico - OE",
+        "Huancayo - OE",
+        "Jiron - OE",
+        "Jockey - OE",
+        "Mall del Sur - OE",
+        "Piura - OE",
+        "Primavera - OE",
+        "Puruchuco - OE",
+        "Sfera Puruchuco - OE",
+        "Trujillo - OE"
+    ]
+};
+
+function actualizarRuc(informe) {
+    const cliente = obtenerCampo(informe, "cliente");
+    const valorRuc = informe.querySelector(".valor-ruc");
+    const campoLocal = obtenerCampo(informe, "lugarEjecucion");
+
+    if (!cliente || !valorRuc || !campoLocal) return;
+
+    const ruc = cliente.value;
+
+    valorRuc.textContent = ruc || "Seleccione un cliente";
+
+    campoLocal.innerHTML = "";
+
+    if (!ruc || !LOCALES_CLIENTES[ruc]) {
+        campoLocal.disabled = true;
+        campoLocal.innerHTML = `
+            <option value="">Primero seleccione un cliente</option>
+        `;
+        return;
     }
+
+    campoLocal.disabled = false;
+
+    campoLocal.innerHTML = `
+        <option value="">Seleccione un local</option>
+        ${LOCALES_CLIENTES[ruc]
+            .map(local => `<option value="${local}">${local}</option>`)
+            .join("")}
+    `;
+
+    actualizarDatosInforme(informe);
+}
         // ==========================================
     // INICIALIZAR CADA INFORME
     // ==========================================
@@ -736,8 +955,16 @@ document.addEventListener("DOMContentLoaded", () => {
             rucCliente:
                 RUC_CLIENTES[obtenerValor(informe, "cliente")] || "",
 
+            lugar: (() => {
+            const campoLocal = obtenerCampo(informe, "lugarEjecucion");
+
+            return campoLocal?.selectedOptions[0]?.textContent.trim() ||
+            campoLocal?.value.trim() ||
+            "";
+            })(),
             lugar: obtenerValor(informe, "lugarEjecucion"),
             area: obtenerValor(informe, "area"),
+            equiposEnergizados: obtenerValor(informe, "equiposEnergizados"),
 
             tecnicoResponsable: obtenerValor(informe, "tecnicoResponsable"),
 
@@ -1105,16 +1332,20 @@ document.addEventListener("DOMContentLoaded", () => {
                                 ? `${datos.clienteNombre} (RUC: ${datos.rucCliente})`
                                 : "No especificado"
                         ],
-                        [
-                            "Local / Área",
-                            [datos.lugar, datos.area]
-                                .filter(Boolean)
-                                .join(" | ") || "No especificado"
-                        ],
-                        [
-                            "Fecha de Intervención",
-                            fechaLegible(datos.fecha)
-                        ],
+[
+    "Local / Área",
+    [datos.lugar, datos.area]
+        .filter(Boolean)
+        .join(" | ") || "No especificado"
+],
+[
+    "Equipos Energizados",
+    datos.equiposEnergizados || "No especificado"
+],
+[
+    "Fecha de Intervención",
+    fechaLegible(datos.fecha)
+],
                         [
                             "Técnico Responsable",
                             datos.tecnicoResponsable || "No especificado"
